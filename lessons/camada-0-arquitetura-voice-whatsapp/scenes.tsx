@@ -1,8 +1,8 @@
 /**
- * Camada 0 — Arquitetura em Dois Planos para Voice Agents no WhatsApp (~3:27).
+ * Camada 0: Arquitetura em Dois Planos para Voice Agents no WhatsApp (~3:27).
  * Cena contínua em morphing:
  *   Você ↔ Assistente (pedido do dentista) → Meta RTC entra no meio → Loop único trava (0.0s → 9.4s com Histórico 35k, Calendar, Gmail)
- *   → Dois relógios incompatíveis (< 500ms / < 1s / > 2s vs. 2–30s) + Business Leg WebRTC/Opus
+ *   → Dois relógios incompatíveis (< 500ms / < 1s / > 2s vs. 2 a 30s) + Business Leg WebRTC/Opus
  *   → Reveal: Dois Planos → Hot Path (< 800ms) no topo + Plano Assíncrono embaixo
  *   → Mesmo pedido: Contexto enxuto (Git Markdown out-of-band) + Delegação assíncrona (620ms resposta + Calendar/Gmail em paralelo)
  *   → Retorno na voz + Chat WhatsApp + Barge-in cortando buffer ao vivo → Frase final.
@@ -170,7 +170,7 @@ const Main = () => {
 
   /* ── 4. PLANO ASSÍNCRONO / SUBAGENTE (nasce debaixo do AGENT) ── */
   const asyncOn = k(T.outro - 0.2, 0.6);
-  const asyncW = lw(['Agente · 2–30 s', 'Plano Assíncrono', 'Subagente'], 30);
+  const asyncW = lw(['Agente · 2-30 s', 'Plano Assíncrono', 'Subagente'], 30);
   const ASYNC: Obj = {
     x: 1020,
     y: mix(390, 710, k(T.outro - 0.1, 0.7)),
@@ -314,7 +314,7 @@ const Main = () => {
 
   return (
     <AbsoluteFill>
-      {/* Fio inicial direto (Você ↔ Assistente) na Fase A — retrai quando Meta entra */}
+      {/* Fio inicial direto (Você ↔ Assistente) na Fase A: retrai quando Meta entra */}
       <Wire
         a={USR}
         b={AGENT}
@@ -451,7 +451,7 @@ const Main = () => {
           <Roll
             size={30}
             steps={[
-              [0, 'Agente · 2–30 s'],
+              [0, 'Agente · 2-30 s'],
               [T.asyncP, 'Plano Assíncrono'],
               [T.subC, 'Subagente'],
             ]}

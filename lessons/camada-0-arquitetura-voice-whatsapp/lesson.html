@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
-  <title>Camada 0 — Arquitetura em Dois Planos para Voice Agents no WhatsApp</title>
+  <title>Camada 0: Arquitetura em Dois Planos para Voice Agents no WhatsApp</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&display=swap" rel="stylesheet">
@@ -486,7 +486,7 @@
   <main>
     <header>
       <h1>Arquitetura em Dois Planos para Voice Agents no WhatsApp</h1>
-      <p class="promise">Por que acoplar um agente autônomo direto no loop de áudio destrói uma ligação — e como separar voz em tempo real de execução assíncrona resolve o conflito.</p>
+      <p class="promise">Por que acoplar um agente autônomo direto no loop de áudio destrói uma ligação, e como separar voz em tempo real de execução assíncrona resolve o conflito.</p>
     </header>
 <a class="vid" href="video.html"><img src="poster.jpg" alt=""><span>▶ Video</span></a>
 
@@ -525,7 +525,7 @@
         <!-- Plane 2: Async Execution + Memory -->
         <rect x="260" y="144" width="214" height="60" rx="4" fill="#FFFFFF" stroke="#0E7C86" stroke-width="1.5"/>
         <text x="367" y="168" text-anchor="middle" font-family="Onest, sans-serif" font-size="13" font-weight="600" fill="#1B2632">Plano 2 · Subagentes</text>
-        <text x="367" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#0E7C86">tools · APIs · 2–30 s async</text>
+        <text x="367" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#0E7C86">tools · APIs · 2 a 30 s async</text>
 
         <rect x="506" y="46" width="186" height="68" rx="4" fill="#FFFFFF" stroke="#5A4BD1" stroke-width="1.2"/>
         <text x="599" y="71" text-anchor="middle" font-family="Onest, sans-serif" font-size="13" font-weight="600" fill="#1B2632">Contexto Enxuto</text>
@@ -568,7 +568,7 @@
       <h2>Um pedido simples numa ligação de WhatsApp</h2>
       <p>Imagine que você está saindo do trabalho e faz uma ligação pelo WhatsApp para o seu assistente pessoal. Em quatro segundos de fala, você diz:</p>
       <pre>"Ô, vê se tenho horário livre quinta à tarde pro dentista e me lembra o endereço da clínica que recebi no e-mail mês passado."</pre>
-      <p>No chat por texto, qualquer assistente bom resolve isso em 8 ou 10 segundos sem causar estranheza — você bloqueia o celular e olha a resposta depois. Em uma <strong>ligação de voz</strong>, você está com o telefone encostado no ouvido esperando uma reação imediata.</p>
+      <p>No chat por texto, qualquer assistente bom resolve isso em 8 ou 10 segundos sem causar estranheza: você bloqueia o celular e olha a resposta depois. Em uma <strong>ligação de voz</strong>, você está com o telefone encostado no ouvido esperando uma reação imediata.</p>
     </section>
 
     <!-- RUNG 2: WHAT BREAKS -->
@@ -606,7 +606,7 @@
         </div>
         <div class="timeline-row fail" role="row">
           <span class="mono">2.40 s</span>
-          <span><strong>Você no telefone: "Alô? Caiu?"</strong> — já passaram 2,4 s de silêncio absoluto</span>
+          <span><strong>Você no telefone: "Alô? Caiu?"</strong> (já passaram 2,4 s de silêncio absoluto)</span>
           <span class="badge-num">silêncio</span>
         </div>
         <div class="timeline-row" role="row">
@@ -626,12 +626,12 @@
         </div>
         <div class="timeline-row fail" role="row">
           <span class="mono">9.40 s</span>
-          <span>Áudio finalmente chega — colidindo com o seu segundo "Alô?!" e virando caos</span>
+          <span>Áudio finalmente chega, colidindo com o seu segundo "Alô?!" e virando caos</span>
           <span class="badge-num">9.400 ms</span>
         </div>
       </div>
 
-      <p>Mesmo que a resposta sobre a quinta-feira e o endereço estivesse <strong>100% correta</strong>, a experiência falhou completamente. Segundo os benchmarks de engenharia da <strong>LiveKit</strong> para agentes de voz, abaixo de <code>500 ms</code> a conversa parece humana; abaixo de <code>1.000 ms</code> ainda soa natural; <strong>acima de <code>2.000 ms</code> parece quebrada</strong> — não importa quão inteligente seja o modelo.</p>
+      <p>Mesmo que a resposta sobre a quinta-feira e o endereço estivesse <strong>100% correta</strong>, a experiência falhou completamente. Segundo os benchmarks de engenharia da <strong>LiveKit</strong> para agentes de voz, abaixo de <code>500 ms</code> a conversa parece humana; abaixo de <code>1.000 ms</code> ainda soa natural; <strong>acima de <code>2.000 ms</code> parece quebrada</strong>, não importa quão inteligente seja o modelo.</p>
     </section>
 
     <!-- RUNG 3: WHY IT BREAKS -->
@@ -649,7 +649,7 @@
         <div class="card tint-blue">
           <p class="card-title">Lei 1 · Conversa humana em tempo real</p>
           <ul>
-            <li><strong>Orçamento:</strong> <code>500–800 ms</code> do fim da fala do usuário até o primeiro fonema da IA.</li>
+            <li><strong>Orçamento:</strong> <code>500-800 ms</code> do fim da fala do usuário até o primeiro fonema da IA.</li>
             <li><strong>Natureza:</strong> fluxo contínuo de pacotes de áudio (Opus via WebRTC/SIP), com interrupções imprevisíveis (<em>barge-in</em>).</li>
             <li><strong>Inimigos:</strong> histórico gigante de tokens, chamadas externas síncronas e esperar o texto inteiro terminar antes de falar.</li>
           </ul>
@@ -680,7 +680,7 @@
 
       <div class="key-idea">
         <div class="key-idea-head">Ideia-Chave</div>
-        <p><strong>O loop de voz só faz duas coisas: conversa em &lt; 800 ms e despacha trabalho.</strong> Todo esforço pesado — chamar APIs lentas, pesquisar e-mails, operar ferramentas ou compactar memórias antigas — sai do <em>hot path</em> e roda em paralelo em subagentes e rotinas de background.</p>
+        <p><strong>O loop de voz só faz duas coisas: conversa em &lt; 800 ms e despacha trabalho.</strong> Todo esforço pesado (chamar APIs lentas, pesquisar e-mails, operar ferramentas ou compactar memórias antigas) sai do <em>hot path</em> e roda em paralelo em subagentes e rotinas de background.</p>
       </div>
     </section>
 
@@ -710,7 +710,7 @@
           </defs>
 
           <!-- Top comparison: Naive -->
-          <text x="14" y="22" font-family="Oxanium, sans-serif" font-size="11" font-weight="600" fill="#B83A31" letter-spacing="0.06em">LOOP ÚNICO (INGÊNUO) — 9,4 s DE SILÊNCIO MORTO</text>
+          <text x="14" y="22" font-family="Oxanium, sans-serif" font-size="11" font-weight="600" fill="#B83A31" letter-spacing="0.06em">LOOP ÚNICO (INGÊNUO): 9,4 s DE SILÊNCIO MORTO</text>
           <rect x="14" y="32" width="100" height="34" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
           <text x="64" y="53" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#263444">STT · 0.6s</text>
 
@@ -730,7 +730,7 @@
           <line x1="14" y1="88" x2="706" y2="88" stroke="#E3E8ED" stroke-width="1"/>
 
           <!-- Bottom comparison: Two-Plane -->
-          <text x="14" y="110" font-family="Oxanium, sans-serif" font-size="11" font-weight="600" fill="#2F8A5B" letter-spacing="0.06em">DOIS PLANOS — PRIMEIRA RESPOSTA EM ~0,62 s + WORKER EM PARALELO</text>
+          <text x="14" y="110" font-family="Oxanium, sans-serif" font-size="11" font-weight="600" fill="#2F8A5B" letter-spacing="0.06em">DOIS PLANOS: PRIMEIRA RESPOSTA EM ~0,62 s + WORKER EM PARALELO</text>
 
           <!-- Hot Path row -->
           <rect x="14" y="122" width="96" height="40" rx="4" fill="#FFFFFF" stroke="#3767A8"/>
@@ -782,14 +782,14 @@
             <span class="fix-name">2. Pipeline em Streaming no Hot Path (Cascata ou S2S)</span>
             <span class="fix-removes">remove: espera por frase/áudio inteiro</span>
           </div>
-          <p>Ou você encadeia <code>VAD → STT → LLM → TTS</code> fazendo streaming de tokens direto para o TTS (começa a falar na 3ª palavra), ou usa um modelo <strong>Speech-to-Speech</strong> nativo. O orçamento fica em <code>500–800 ms</code>.</p>
+          <p>Ou você encadeia <code>VAD → STT → LLM → TTS</code> fazendo streaming de tokens direto para o TTS (começa a falar na 3ª palavra), ou usa um modelo <strong>Speech-to-Speech</strong> nativo. O orçamento fica em <code>500-800 ms</code>.</p>
         </div>
         <div class="fix-item">
           <div class="fix-item-head">
             <span class="fix-name">3. Delegação Assíncrona para Subagentes</span>
             <span class="fix-removes">remove: silêncio morto durante tools lentas</span>
           </div>
-          <p>Inspirado no Instinct: o agente de voz dispara a busca da agenda e do Gmail em paralelo e já avisa o usuário em ~620 ms. Quando o worker termina, injeta o resultado na ligação — ou envia o endereço completo por texto na mesma conversa do WhatsApp.</p>
+          <p>Inspirado no Instinct: o agente de voz dispara a busca da agenda e do Gmail em paralelo e já avisa o usuário em ~620 ms. Quando o worker termina, injeta o resultado na ligação ou envia o endereço completo por texto na mesma conversa do WhatsApp.</p>
         </div>
         <div class="fix-item">
           <div class="fix-item-head">
@@ -800,7 +800,7 @@
         </div>
       </div>
 
-      <p>Repare como cada uma das próximas 6 camadas do nosso currículo vai abrir a caixa-preta de <strong>uma dessas 4 peças</strong> — começando na Camada 1 pelo "cano" exato do WhatsApp (Webhooks, SDP, ICE, WebRTC vs. SIP).</p>
+      <p>Repare como cada uma das próximas 6 camadas do nosso currículo vai abrir a caixa-preta de <strong>uma dessas 4 peças</strong>, começando na Camada 1 pelo "cano" exato do WhatsApp (Webhooks, SDP, ICE, WebRTC vs. SIP).</p>
     </section>
 
     <!-- TERMS -->
@@ -839,7 +839,7 @@
         </div>
         <div class="term-row">
           <span class="term-pill">Out-of-Band (Fora de Banda)</span>
-          Processamento executado fora do caminho síncrono da resposta ao usuário — como compactar histórico ou atualizar arquivos de memória após o turno.
+          Processamento executado fora do caminho síncrono da resposta ao usuário, como compactar histórico ou atualizar arquivos de memória após o turno.
           <span class="term-avoid">Evite: "fazer depois no fim do dia" (out-of-band roda quase em tempo real, só que em paralelo).</span>
         </div>
       </div>
@@ -858,7 +858,7 @@
         <p class="quiz-q">1. Um colega diz: "Vamos trocar o LLM por um modelo 2x mais rápido para resolver os 6 segundos de silêncio quando o agente pesquisa passagens aéreas na ligação." Por que isso NÃO resolve o problema?</p>
         <div class="quiz-opts">
           <button class="quiz-btn" data-correct="false" data-reason="Mesmo que o LLM ficasse instantâneo (0 ms), o gargalo está na chamada síncrona à API de voos dentro do hot path.">Porque modelos menores erram mais nas buscas de voos.</button>
-          <button class="quiz-btn" data-correct="true" data-reason="Exato! Se a busca de voos roda de forma síncrona no hot path e leva 4–5 segundos, acelerar o LLM só economiza centenas de milissegundos — o silêncio continua acima dos 2 s em que a ligação parece quebrada. O conserto é estrutural: despachar a busca de forma assíncrona.">Porque o gargalo estrutural é a tool externa síncrona travando o hot path, não apenas o tempo do LLM.</button>
+          <button class="quiz-btn" data-correct="true" data-reason="Exato! Se a busca de voos roda de forma síncrona no hot path e leva 4 a 5 segundos, acelerar o LLM só economiza centenas de milissegundos: o silêncio continua acima dos 2 s em que a ligação parece quebrada. O conserto é estrutural: despachar a busca de forma assíncrona.">Porque o gargalo estrutural é a tool externa síncrona travando o hot path, não apenas o tempo do LLM.</button>
           <button class="quiz-btn" data-correct="false" data-reason="A WhatsApp Business Calling API usa Opus via WebRTC (ou SIP) e tem transporte de baixa latência; o silêncio de 6 s vem do bloqueio no backend.">Porque o WhatsApp sempre adiciona 5 segundos de delay na rede.</button>
         </div>
         <div class="quiz-explain"></div>
@@ -875,7 +875,7 @@
       </div>
 
       <div class="quiz-item" data-quiz>
-        <p class="quiz-q">3. Você percebe que, após 3 semanas usando o assistente, o primeiro turno da ligação já demora 2,3 segundos só para o LLM começar a responder — mesmo sem chamar nenhuma tool. Qual peça da arquitetura está faltando?</p>
+        <p class="quiz-q">3. Você percebe que, após 3 semanas usando o assistente, o primeiro turno da ligação já demora 2,3 segundos só para o LLM começar a responder, mesmo sem chamar nenhuma tool. Qual peça da arquitetura está faltando?</p>
         <div class="quiz-opts">
           <button class="quiz-btn" data-correct="true" data-reason="Correto! Sem compactação out-of-band e montagem enxuta de contexto (perfil + one-pager + tarefas), o prompt cresce indefinidamente (context rot + TTFT alto), estourando o orçamento de voz mesmo sem tools.">Compactação assíncrona de memória e montagem enxuta de contexto no hot path.</button>
           <button class="quiz-btn" data-correct="false" data-reason="Trocar WebRTC por SIP muda o protocolo de transporte, não o tamanho do prompt enviado ao LLM.">Trocar WebRTC por SIP na WhatsApp Business Calling API.</button>
@@ -895,20 +895,20 @@
       </div>
       <ul class="sources-list">
         <li>
-          <a href="https://docs.livekit.io/agents/" target="_blank" rel="noopener">LiveKit Agents Documentation — Voice AI Architecture, Turn Detection &amp; Latency</a>
+          <a href="https://docs.livekit.io/agents/" target="_blank" rel="noopener">LiveKit Agents Documentation: Voice AI Architecture, Turn Detection &amp; Latency</a>
           <span class="next-tag">Próxima leitura</span><br>
           Referência técnica sobre pipeline em cascata vs. Speech-to-Speech, orçamento de latência (&lt; 500 ms / &lt; 1 s / &gt; 2 s), VAD e <em>barge-in</em>.
         </li>
         <li>
-          <a href="https://developers.facebook.com/docs/whatsapp/cloud-api/calling" target="_blank" rel="noopener">Meta for Developers — WhatsApp Business Calling API (Cloud API)</a><br>
+          <a href="https://developers.facebook.com/docs/whatsapp/cloud-api/calling" target="_blank" rel="noopener">Meta for Developers: WhatsApp Business Calling API (Cloud API)</a><br>
           Documentação oficial sobre <em>WhatsApp Leg</em> vs. <em>Business Leg</em>, webhooks <code>calls</code>, negociação SDP (WebRTC/Opus) e alternativa SIP.
         </li>
         <li>
-          <a href="https://supermemory.ai/blog" target="_blank" rel="noopener">Supermemory — How Instinct's Memory Works (Reverse-Engineering Teardown)</a><br>
+          <a href="https://supermemory.ai/blog" target="_blank" rel="noopener">Supermemory: How Instinct's Memory Works (Reverse-Engineering Teardown)</a><br>
           Análise da memória em arquivos Markdown versionados com Git, busca via <code>grep</code>, <em>Memory One-Pager</em> e compactação assíncrona.
         </li>
         <li>
-          <a href="https://github.com/mariagorskikh/open-instinct" target="_blank" rel="noopener">GitHub — mariagorskikh/open-instinct (Maritime Blueprint)</a><br>
+          <a href="https://github.com/mariagorskikh/open-instinct" target="_blank" rel="noopener">GitHub: mariagorskikh/open-instinct (Maritime Blueprint)</a><br>
           Arquitetura de referência open-source separando camada de canal/telefonia, orquestrador e ambiente de execução persistente.
         </li>
       </ul>
