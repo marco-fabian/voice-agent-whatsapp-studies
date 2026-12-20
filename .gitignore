@@ -1,0 +1,25 @@
+# Agent / IDE / personal state (never commit)
+.agents/
+.claude/
+.codex/
+.gemini/
+.mcp.json*
+*.local.md
+memory/
+.env
+.env.*
+
+# Intermediate audio & preview render artifacts
+lessons/*/review/
+lessons/*/voice.wav
+lessons/*/audio.wav
+lessons/*/voice.mp3
+lessons/*/poster.png
+
+# Python / Node / OS junk
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+Thumbs.db

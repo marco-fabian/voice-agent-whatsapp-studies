@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Camada 0 — Arquitetura em Dois Planos para Voice Agents no WhatsApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --subtle: #F5F7F9;
+      --ink-strong: #1B2632;
+      --ink: #263444;
+      --ink-muted: #4A5D72;
+      --ink-subtle: #677A8E;
+      --line: #E3E8ED;
+      --line-strong: #CBD3DB;
+      --sand-bg: #FCFAF7;
+      --sand-border: #E6D5C1;
+      --sand-ink: #5B4630;
+      --sand-arrow: #C9A96E;
+      --terms-ink: #5A4BD1;
+      --terms-bg: #ECEAFB;
+      --right-ink: #2F8A5B;
+      --right-bg: #E3F3EA;
+      --wrong-ink: #B83A31;
+      --wrong-bg: #FBE6E3;
+      --focus: #3767A8;
+      --blue: #3767A8;
+      --amber: #B87A12;
+      --purple: #5A4BD1;
+      --green: #2F8A5B;
+      --teal: #0E7C86;
+      --sand: #8A6A3F;
+      --code-bg: #0F161E;
+      --code-ink: #D9DFE5;
+      --radius: 4px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 16px 72px;
+    }
+
+    header {
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3.4vw, 30px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+      color: var(--ink-strong);
+    }
+
+    .promise {
+      margin: 0;
+      font-size: 17px;
+      color: var(--ink-muted);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+      color: var(--ink-strong);
+    }
+
+    section {
+      margin-top: 36px;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sec-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: color-mix(in srgb, var(--sec-color) 12%, transparent);
+      color: var(--sec-color);
+    }
+
+    .sec-label {
+      font-family: 'Oxanium', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sec-color);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    strong {
+      font-weight: 500;
+      color: var(--ink-strong);
+    }
+
+    code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1px 5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-strong);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .diagram-box {
+      margin: 18px 0 20px;
+      padding: 16px;
+      background: var(--subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    .diagram-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .timeline {
+      margin: 16px 0 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 88px 1fr 90px;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 14px;
+      border-top: 1px solid var(--line);
+      font-size: 14.5px;
+    }
+
+    .timeline-row:first-child {
+      border-top: none;
+    }
+
+    .timeline-row.head {
+      background: var(--subtle);
+      font-family: 'Oxanium', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .timeline-row.fail {
+      background: var(--wrong-bg);
+      color: var(--wrong-ink);
+    }
+
+    .timeline-row.ok {
+      background: var(--right-bg);
+      color: var(--right-ink);
+    }
+
+    .badge-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0 20px;
+    }
+
+    @media (max-width: 620px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .timeline-row { grid-template-columns: 72px 1fr 74px; font-size: 13.5px; }
+    }
+
+    .card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    .card.tint-blue {
+      background: color-mix(in srgb, var(--blue) 5%, var(--bg));
+      border-color: color-mix(in srgb, var(--blue) 28%, var(--line));
+    }
+
+    .card.tint-teal {
+      background: color-mix(in srgb, var(--teal) 5%, var(--bg));
+      border-color: color-mix(in srgb, var(--teal) 28%, var(--line));
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-strong);
+      margin: 0 0 8px;
+    }
+
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14.5px;
+    }
+
+    .card li { margin-bottom: 6px; }
+
+    .key-idea {
+      margin: 24px 0;
+      padding: 18px 20px;
+      background: var(--sand-bg);
+      border: 1px solid var(--sand-border);
+      border-radius: var(--radius);
+      color: var(--sand-ink);
+    }
+
+    .key-idea-head {
+      font-family: 'Oxanium', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sand);
+      margin-bottom: 8px;
+    }
+
+    .key-idea p:last-child { margin-bottom: 0; }
+
+    .fix-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .fix-item {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    .fix-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .fix-name {
+      font-weight: 600;
+      color: var(--ink-strong);
+      font-size: 15px;
+    }
+
+    .fix-removes {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--right-ink);
+      background: var(--right-bg);
+      padding: 2px 7px;
+      border-radius: var(--radius);
+    }
+
+    .fix-item p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-muted);
+    }
+
+    pre {
+      margin: 14px 0 18px;
+      padding: 14px 16px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .terms-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .term-row {
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--bg);
+      font-size: 14.5px;
+    }
+
+    .term-pill {
+      display: inline-block;
+      font-weight: 500;
+      font-size: 13.5px;
+      color: var(--terms-ink);
+      background: var(--terms-bg);
+      padding: 2px 8px;
+      border-radius: var(--radius);
+      margin-right: 8px;
+      margin-bottom: 4px;
+    }
+
+    .term-avoid {
+      display: block;
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--ink-subtle);
+    }
+
+    .quiz-item {
+      margin-bottom: 22px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--subtle);
+    }
+
+    .quiz-q {
+      font-weight: 500;
+      color: var(--ink-strong);
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .quiz-btn:hover {
+      border-color: var(--focus);
+    }
+
+    .quiz-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .quiz-btn.is-right {
+      background: var(--right-bg);
+      border-color: var(--right-ink);
+      color: var(--right-ink);
+    }
+
+    .quiz-btn.is-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-ink);
+      color: var(--wrong-ink);
+    }
+
+    .quiz-explain {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .quiz-explain.visible {
+      display: block;
+    }
+
+    .sources-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14.5px;
+    }
+
+    .sources-list li {
+      margin-bottom: 10px;
+    }
+
+    .sources-list a {
+      color: var(--blue);
+      text-decoration: none;
+      border-bottom: 1px solid color-mix(in srgb, var(--blue) 35%, transparent);
+    }
+
+    .sources-list a:hover {
+      border-bottom-color: var(--blue);
+    }
+
+    .next-tag {
+      display: inline-block;
+      margin-left: 6px;
+      font-family: 'Oxanium', sans-serif;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: var(--radius);
+      background: var(--sand-bg);
+      border: 1px solid var(--sand-border);
+      color: var(--sand-ink);
+    }
+
+    @media print {
+      body { font-size: 12pt; }
+      main { padding: 0; max-width: 100%; }
+      .quiz-explain { display: block !important; }
+      .quiz-btn[data-correct="true"] {
+        background: var(--right-bg);
+        border-color: var(--right-ink);
+        color: var(--right-ink);
+      }
+    }
+  .vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Arquitetura em Dois Planos para Voice Agents no WhatsApp</h1>
+      <p class="promise">Por que acoplar um agente autônomo direto no loop de áudio destrói uma ligação — e como separar voz em tempo real de execução assíncrona resolve o conflito.</p>
+    </header>
+<a class="vid" href="video.html"><img src="poster.jpg" alt=""><span>▶ Video</span></a>
+
+
+    <!-- MAP -->
+    <div class="diagram-box" aria-label="Mapa geral do sistema em dois planos">
+      <svg viewBox="0 0 720 228" xmlns="http://www.w3.org/2000/svg" role="img">
+        <defs>
+          <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 8 5 L 0 9 z" fill="#3767A8"/>
+          </marker>
+          <marker id="arr-sand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 8 5 L 0 9 z" fill="#C9A96E"/>
+          </marker>
+        </defs>
+
+        <!-- Highlight: Two-Plane Split container -->
+        <rect x="242" y="10" width="466" height="208" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.2" stroke-dasharray="5 3"/>
+        <text x="254" y="28" font-family="Oxanium, sans-serif" font-size="11" font-weight="600" fill="#8A6A3F" letter-spacing="0.06em">SEPARAÇÃO EM DOIS PLANOS (O QUE ESTA AULA ADICIONA)</text>
+
+        <!-- Left side: User + WhatsApp -->
+        <rect x="12" y="54" width="96" height="66" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-width="1.2"/>
+        <text x="60" y="83" text-anchor="middle" font-family="Onest, sans-serif" font-size="13" font-weight="600" fill="#1B2632">Usuário</text>
+        <text x="60" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#4A5D72">WhatsApp</text>
+
+        <rect x="132" y="54" width="94" height="66" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-width="1.2"/>
+        <text x="179" y="83" text-anchor="middle" font-family="Onest, sans-serif" font-size="13" font-weight="600" fill="#1B2632">Meta RTC</text>
+        <text x="179" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#4A5D72">WebRTC / SIP</text>
+
+        <!-- Plane 1: Real-Time Voice Plane -->
+        <rect x="260" y="46" width="214" height="74" rx="4" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.5"/>
+        <text x="367" y="70" text-anchor="middle" font-family="Onest, sans-serif" font-size="13" font-weight="600" fill="#1B2632">Plano 1 · Voz (Hot Path)</text>
+        <text x="367" y="90" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3767A8">VAD · STT/LLM/TTS ou S2S</text>
+        <text x="367" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#4A5D72">orçamento &lt; 800 ms</text>
+
+        <!-- Plane 2: Async Execution + Memory -->
+        <rect x="260" y="144" width="214" height="60" rx="4" fill="#FFFFFF" stroke="#0E7C86" stroke-width="1.5"/>
+        <text x="367" y="168" text-anchor="middle" font-family="Onest, sans-serif" font-size="13" font-weight="600" fill="#1B2632">Plano 2 · Subagentes</text>
+        <text x="367" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#0E7C86">tools · APIs · 2–30 s async</text>
+
+        <rect x="506" y="46" width="186" height="68" rx="4" fill="#FFFFFF" stroke="#5A4BD1" stroke-width="1.2"/>
+        <text x="599" y="71" text-anchor="middle" font-family="Onest, sans-serif" font-size="13" font-weight="600" fill="#1B2632">Contexto Enxuto</text>
+        <text x="599" y="90" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5A4BD1">perfil · one-pager · tasks</text>
+
+        <rect x="506" y="144" width="186" height="60" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-width="1.2"/>
+        <text x="599" y="168" text-anchor="middle" font-family="Onest, sans-serif" font-size="13" font-weight="600" fill="#1B2632">Memória (Git + .md)</text>
+        <text x="599" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#4A5D72">compactação out-of-band</text>
+
+        <!-- Arrows -->
+        <!-- User <-> Meta RTC -->
+        <line x1="108" y1="78" x2="130" y2="78" stroke="#3767A8" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+        <line x1="132" y1="96" x2="110" y2="96" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#arr-sand)"/>
+
+        <!-- Meta RTC <-> Plane 1 -->
+        <line x1="226" y1="78" x2="258" y2="78" stroke="#3767A8" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+        <line x1="260" y1="96" x2="228" y2="96" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#arr-sand)"/>
+
+        <!-- Plane 1 <-> Plane 2 -->
+        <line x1="346" y1="120" x2="346" y2="142" stroke="#3767A8" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+        <line x1="388" y1="144" x2="388" y2="122" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#arr-sand)"/>
+
+        <!-- Contexto -> Plane 1 -->
+        <line x1="506" y1="80" x2="476" y2="80" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#arr-sand)"/>
+
+        <!-- Plane 2 -> Memoria -> Contexto -->
+        <line x1="474" y1="174" x2="504" y2="174" stroke="#3767A8" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+        <line x1="599" y1="144" x2="599" y2="116" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#arr-sand)"/>
+      </svg>
+    </div>
+
+    <!-- RUNG 1: REAL SCENARIO -->
+    <section style="--sec-color: var(--blue);">
+      <div class="sec-head">
+        <span class="sec-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </span>
+        <span class="sec-label">1 · O Cenário Real</span>
+      </div>
+      <h2>Um pedido simples numa ligação de WhatsApp</h2>
+      <p>Imagine que você está saindo do trabalho e faz uma ligação pelo WhatsApp para o seu assistente pessoal. Em quatro segundos de fala, você diz:</p>
+      <pre>"Ô, vê se tenho horário livre quinta à tarde pro dentista e me lembra o endereço da clínica que recebi no e-mail mês passado."</pre>
+      <p>No chat por texto, qualquer assistente bom resolve isso em 8 ou 10 segundos sem causar estranheza — você bloqueia o celular e olha a resposta depois. Em uma <strong>ligação de voz</strong>, você está com o telefone encostado no ouvido esperando uma reação imediata.</p>
+    </section>
+
+    <!-- RUNG 2: WHAT BREAKS -->
+    <section style="--sec-color: var(--wrong-ink);">
+      <div class="sec-head">
+        <span class="sec-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </span>
+        <span class="sec-label">2 · O Que Quebra</span>
+      </div>
+      <h2>O desastre da arquitetura ingênua de um único loop</h2>
+      <p>Quase todo engenheiro que sai de chatbots de texto para voz constrói a mesma primeira versão: pega o áudio do WhatsApp, transcreve, joga no agente principal com todas as tools e todo o histórico de conversas, espera a resposta final e manda para o sintetizador de voz (TTS).</p>
+      <p>Veja no cronômetro o que acontece no seu pedido do dentista:</p>
+
+      <div class="timeline" role="table" aria-label="Linha do tempo da arquitetura ingênua">
+        <div class="timeline-row head" role="row">
+          <span>Relógio</span>
+          <span>Evento no servidor (loop único)</span>
+          <span style="text-align:right">Tempo</span>
+        </div>
+        <div class="timeline-row" role="row">
+          <span class="mono">0.00 s</span>
+          <span>Você termina de falar ("...mês passado.") · VAD + Endpointing confirmam fim de turno</span>
+          <span class="badge-num">+350 ms</span>
+        </div>
+        <div class="timeline-row" role="row">
+          <span class="mono">0.35 s</span>
+          <span>STT fecha a transcrição completa da frase</span>
+          <span class="badge-num">+250 ms</span>
+        </div>
+        <div class="timeline-row" role="row">
+          <span class="mono">0.60 s</span>
+          <span>LLM recebe histórico acumulado (35k tokens) e decide chamar 2 tools</span>
+          <span class="badge-num">+1.800 ms</span>
+        </div>
+        <div class="timeline-row fail" role="row">
+          <span class="mono">2.40 s</span>
+          <span><strong>Você no telefone: "Alô? Caiu?"</strong> — já passaram 2,4 s de silêncio absoluto</span>
+          <span class="badge-num">silêncio</span>
+        </div>
+        <div class="timeline-row" role="row">
+          <span class="mono">2.40 s</span>
+          <span>Tool 1 consulta Google Calendar (<code>list_events</code>)</span>
+          <span class="badge-num">+2.100 ms</span>
+        </div>
+        <div class="timeline-row" role="row">
+          <span class="mono">4.50 s</span>
+          <span>Tool 2 pesquisa Gmail (<code>search_messages("dentista")</code>) e lê 3 e-mails</span>
+          <span class="badge-num">+3.400 ms</span>
+        </div>
+        <div class="timeline-row" role="row">
+          <span class="mono">7.90 s</span>
+          <span>LLM redige resposta final + TTS sintetiza áudio completo</span>
+          <span class="badge-num">+1.500 ms</span>
+        </div>
+        <div class="timeline-row fail" role="row">
+          <span class="mono">9.40 s</span>
+          <span>Áudio finalmente chega — colidindo com o seu segundo "Alô?!" e virando caos</span>
+          <span class="badge-num">9.400 ms</span>
+        </div>
+      </div>
+
+      <p>Mesmo que a resposta sobre a quinta-feira e o endereço estivesse <strong>100% correta</strong>, a experiência falhou completamente. Segundo os benchmarks de engenharia da <strong>LiveKit</strong> para agentes de voz, abaixo de <code>500 ms</code> a conversa parece humana; abaixo de <code>1.000 ms</code> ainda soa natural; <strong>acima de <code>2.000 ms</code> parece quebrada</strong> — não importa quão inteligente seja o modelo.</p>
+    </section>
+
+    <!-- RUNG 3: WHY IT BREAKS -->
+    <section style="--sec-color: var(--amber);">
+      <div class="sec-head">
+        <span class="sec-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </span>
+        <span class="sec-label">3 · Por Que Quebra</span>
+      </div>
+      <h2>Dois orçamentos de tempo incompatíveis no mesmo fio</h2>
+      <p>O erro não é "o LLM está lento" nem "a API do Gmail demorou". O erro é estrutural: você misturou dois problemas com leis físicas opostas dentro do mesmo ciclo síncrono.</p>
+
+      <div class="grid-2">
+        <div class="card tint-blue">
+          <p class="card-title">Lei 1 · Conversa humana em tempo real</p>
+          <ul>
+            <li><strong>Orçamento:</strong> <code>500–800 ms</code> do fim da fala do usuário até o primeiro fonema da IA.</li>
+            <li><strong>Natureza:</strong> fluxo contínuo de pacotes de áudio (Opus via WebRTC/SIP), com interrupções imprevisíveis (<em>barge-in</em>).</li>
+            <li><strong>Inimigos:</strong> histórico gigante de tokens, chamadas externas síncronas e esperar o texto inteiro terminar antes de falar.</li>
+          </ul>
+        </div>
+        <div class="card tint-teal">
+          <p class="card-title">Lei 2 · Agente autônomo com memória</p>
+          <ul>
+            <li><strong>Orçamento:</strong> <code>2 s</code> a <code>60+ s</code> (APIs externas, buscas, leitura de arquivos, raciocínio multi-etapa, browser).</li>
+            <li><strong>Natureza:</strong> tarefas com estado, retentativas, ferramentas externas e manutenção contínua de memória.</li>
+            <li><strong>Inimigos:</strong> pressa artificial, falta de contexto histórico e perda de rastreabilidade do que mudou ao longo das semanas.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p>Além disso, na <strong>WhatsApp Business Calling API</strong> (documentação oficial da Meta), a ligação se divide em duas "pernas": a <em>WhatsApp Leg</em> (app do usuário ↔ infraestrutura RTC da Meta) e a <em>Business Leg</em> (Meta ↔ seu servidor via WebRTC/Opus ou SIP). Assim que você aceita a ligação enviando o <code>SDP Answer</code>, a Meta exige fluxo ativo de áudio (se não houver mídia trafegando, a chamada cai por timeout em ~20 s). O canal de mídia foi desenhado para <strong>streaming contínuo</strong>, não para ficar travado esperando chamadas REST lentas.</p>
+    </section>
+
+    <!-- RUNG 4: THE TECHNICAL NAME -->
+    <section style="--sec-color: var(--purple);">
+      <div class="sec-head">
+        <span class="sec-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </span>
+        <span class="sec-label">4 · O Nome Técnico</span>
+      </div>
+      <h2>Arquitetura em Dois Planos (<em>Two-Plane Voice Agent Architecture</em>)</h2>
+      <p>Em engenharia de sistemas de voz e assistentes pessoais (como vimos tanto nos guias de produção da LiveKit quanto na engenharia reversa do <strong>Instinct</strong>), a solução tem nome e forma claros: separar o sistema em <strong>Plano de Tempo Real (<em>Hot Path</em>)</strong> e <strong>Plano Assíncrono de Execução &amp; Memória (<em>Background Plane</em>)</strong>.</p>
+
+      <div class="key-idea">
+        <div class="key-idea-head">Ideia-Chave</div>
+        <p><strong>O loop de voz só faz duas coisas: conversa em &lt; 800 ms e despacha trabalho.</strong> Todo esforço pesado — chamar APIs lentas, pesquisar e-mails, operar ferramentas ou compactar memórias antigas — sai do <em>hot path</em> e roda em paralelo em subagentes e rotinas de background.</p>
+      </div>
+    </section>
+
+    <!-- RUNG 5: HOW IT IS SOLVED -->
+    <section style="--sec-color: var(--green);">
+      <div class="sec-head">
+        <span class="sec-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </span>
+        <span class="sec-label">5 · Como Resolve</span>
+      </div>
+      <h2>O mesmo pedido do dentista com a arquitetura em dois planos</h2>
+      <p>Agora olhe o que acontece com o mesmo pedido quando cada peça remove exatamente uma fonte de latência ou degradação:</p>
+
+      <div class="diagram-box" aria-label="Comparação entre loop único de 9,4s e dois planos de 0,62s">
+        <svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" role="img">
+          <defs>
+            <marker id="arr-b2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 8 5 L 0 9 z" fill="#3767A8"/>
+            </marker>
+            <marker id="arr-s2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 8 5 L 0 9 z" fill="#C9A96E"/>
+            </marker>
+            <marker id="arr-r2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 8 5 L 0 9 z" fill="#B83A31"/>
+            </marker>
+          </defs>
+
+          <!-- Top comparison: Naive -->
+          <text x="14" y="22" font-family="Oxanium, sans-serif" font-size="11" font-weight="600" fill="#B83A31" letter-spacing="0.06em">LOOP ÚNICO (INGÊNUO) — 9,4 s DE SILÊNCIO MORTO</text>
+          <rect x="14" y="32" width="100" height="34" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+          <text x="64" y="53" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#263444">STT · 0.6s</text>
+
+          <line x1="114" y1="49" x2="132" y2="49" stroke="#B83A31" stroke-width="1.5" marker-end="url(#arr-r2)"/>
+          <rect x="134" y="32" width="160" height="34" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+          <text x="214" y="53" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#B83A31">LLM 35k tok · 1.8s</text>
+
+          <line x1="294" y1="49" x2="312" y2="49" stroke="#B83A31" stroke-width="1.5" marker-end="url(#arr-r2)"/>
+          <rect x="314" y="32" width="234" height="34" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+          <text x="431" y="53" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#B83A31">Calendar + Gmail síncrono · 5.5s</text>
+
+          <line x1="548" y1="49" x2="566" y2="49" stroke="#B83A31" stroke-width="1.5" marker-end="url(#arr-r2)"/>
+          <rect x="568" y="32" width="138" height="34" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+          <text x="637" y="53" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#B83A31">TTS só em 9.4s</text>
+
+          <!-- Divider -->
+          <line x1="14" y1="88" x2="706" y2="88" stroke="#E3E8ED" stroke-width="1"/>
+
+          <!-- Bottom comparison: Two-Plane -->
+          <text x="14" y="110" font-family="Oxanium, sans-serif" font-size="11" font-weight="600" fill="#2F8A5B" letter-spacing="0.06em">DOIS PLANOS — PRIMEIRA RESPOSTA EM ~0,62 s + WORKER EM PARALELO</text>
+
+          <!-- Hot Path row -->
+          <rect x="14" y="122" width="96" height="40" rx="4" fill="#FFFFFF" stroke="#3767A8"/>
+          <text x="62" y="140" text-anchor="middle" font-family="Onest, sans-serif" font-size="11.5" font-weight="600" fill="#1B2632">Hot Path</text>
+          <text x="62" y="155" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#3767A8">VAD+STT 250ms</text>
+
+          <line x1="110" y1="142" x2="128" y2="142" stroke="#3767A8" stroke-width="1.5" marker-end="url(#arr-b2)"/>
+
+          <rect x="130" y="122" width="176" height="40" rx="4" fill="#FFFFFF" stroke="#3767A8"/>
+          <text x="218" y="140" text-anchor="middle" font-family="Onest, sans-serif" font-size="11.5" font-weight="600" fill="#1B2632">Orquestrador (contexto leve)</text>
+          <text x="218" y="155" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#3767A8">TTFT 220ms + dispatch</text>
+
+          <line x1="306" y1="142" x2="324" y2="142" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#arr-s2)"/>
+
+          <rect x="326" y="122" width="212" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+          <text x="432" y="140" text-anchor="middle" font-family="Onest, sans-serif" font-size="11.5" font-weight="600" fill="#2F8A5B">TTS streaming em 620 ms</text>
+          <text x="432" y="155" text-anchor="middle" font-family="Onest, sans-serif" font-size="10.5" fill="#263444">"Tô checando quinta e seu e-mail..."</text>
+
+          <line x1="538" y1="142" x2="556" y2="142" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#arr-s2)"/>
+
+          <rect x="558" y="122" width="148" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+          <text x="632" y="140" text-anchor="middle" font-family="Onest, sans-serif" font-size="11.5" font-weight="600" fill="#2F8A5B">Retorno natural</text>
+          <text x="632" y="155" text-anchor="middle" font-family="Onest, sans-serif" font-size="10.5" fill="#263444">fala ou manda no chat</text>
+
+          <!-- Async arrow down to worker -->
+          <line x1="218" y1="162" x2="218" y2="192" stroke="#3767A8" stroke-width="1.5" marker-end="url(#arr-b2)"/>
+
+          <!-- Background Plane row -->
+          <rect x="130" y="194" width="330" height="42" rx="4" fill="#FFFFFF" stroke="#0E7C86"/>
+          <text x="295" y="213" text-anchor="middle" font-family="Onest, sans-serif" font-size="11.5" font-weight="600" fill="#1B2632">Plano Assíncrono · Subagente em paralelo</text>
+          <text x="295" y="228" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#0E7C86">Calendar + Gmail em paralelo (~3.4s) · não bloqueia a voz</text>
+
+          <!-- Callback arrow back up -->
+          <path d="M 460 215 L 632 215 L 632 164" fill="none" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#arr-s2)"/>
+          <text x="548" y="209" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#8A6A3F">evento pronto</text>
+        </svg>
+      </div>
+
+      <div class="fix-list">
+        <div class="fix-item">
+          <div class="fix-item-head">
+            <span class="fix-name">1. Ponte de Mídia WhatsApp (WebRTC/Opus ou SIP)</span>
+            <span class="fix-removes">remove: latência de transporte e áudio 8kHz ruim</span>
+          </div>
+          <p>A <em>Business Leg</em> negocia o áudio em tempo real via WebRTC (codec Opus) ou SIP sobre TLS com a infraestrutura da Meta, mantendo o stream bidirecional aberto e pronto para interrupções.</p>
+        </div>
+        <div class="fix-item">
+          <div class="fix-item-head">
+            <span class="fix-name">2. Pipeline em Streaming no Hot Path (Cascata ou S2S)</span>
+            <span class="fix-removes">remove: espera por frase/áudio inteiro</span>
+          </div>
+          <p>Ou você encadeia <code>VAD → STT → LLM → TTS</code> fazendo streaming de tokens direto para o TTS (começa a falar na 3ª palavra), ou usa um modelo <strong>Speech-to-Speech</strong> nativo. O orçamento fica em <code>500–800 ms</code>.</p>
+        </div>
+        <div class="fix-item">
+          <div class="fix-item-head">
+            <span class="fix-name">3. Delegação Assíncrona para Subagentes</span>
+            <span class="fix-removes">remove: silêncio morto durante tools lentas</span>
+          </div>
+          <p>Inspirado no Instinct: o agente de voz dispara a busca da agenda e do Gmail em paralelo e já avisa o usuário em ~620 ms. Quando o worker termina, injeta o resultado na ligação — ou envia o endereço completo por texto na mesma conversa do WhatsApp.</p>
+        </div>
+        <div class="fix-item">
+          <div class="fix-item-head">
+            <span class="fix-name">4. Montagem de Contexto Enxuto + Memória em Arquivos (Git)</span>
+            <span class="fix-removes">remove: explosão de tokens e context rot</span>
+          </div>
+          <p>Em vez de arrastar 35k tokens de histórico bruto a cada turno, o <em>hot path</em> recebe só um pacote leve (perfil + <em>memory one-pager</em> + tarefas ativas + últimos turnos). A compactação e os commits nos arquivos <code>.md</code> acontecem <em>out-of-band</em>, sem custar 1 ms na ligação.</p>
+        </div>
+      </div>
+
+      <p>Repare como cada uma das próximas 6 camadas do nosso currículo vai abrir a caixa-preta de <strong>uma dessas 4 peças</strong> — começando na Camada 1 pelo "cano" exato do WhatsApp (Webhooks, SDP, ICE, WebRTC vs. SIP).</p>
+    </section>
+
+    <!-- TERMS -->
+    <section style="--sec-color: var(--purple);">
+      <div class="sec-head">
+        <span class="sec-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
+        <span class="sec-label">Termos</span>
+      </div>
+      <div class="terms-list">
+        <div class="term-row">
+          <span class="term-pill">Hot Path (Plano de Tempo Real)</span>
+          O caminho crítico de execução que precisa responder dentro do orçamento conversacional (&lt; 800 ms) para manter a sensação de diálogo humano.
+          <span class="term-avoid">Evite: "backend principal" ou "chat rápido" (escondem a restrição rígida de latência).</span>
+        </div>
+        <div class="term-row">
+          <span class="term-pill">Business Leg</span>
+          Na WhatsApp Business Calling API, é a perna de mídia e sinalização entre os servidores da Meta e a sua infraestrutura (via WebRTC ou SIP).
+          <span class="term-avoid">Evite: "ligação direta com o celular do usuário" (a Meta sempre intermedia a outra perna).</span>
+        </div>
+        <div class="term-row">
+          <span class="term-pill">Barge-in (Interrupção)</span>
+          Capacidade de detectar que o humano começou a falar por cima da IA, descartar imediatamente o buffer de áudio em reprodução e passar a ouvir.
+          <span class="term-avoid">Evite: "pausar o áudio" (pausar deixa áudio velho na fila; barge-in exige flush do buffer).</span>
+        </div>
+        <div class="term-row">
+          <span class="term-pill">Delegação Assíncrona</span>
+          Padrão em que o agente conversacional despacha tarefas demoradas para workers/subagentes fora do loop de voz e recebe o resultado por evento.
+          <span class="term-avoid">Evite: "chamar tool normal" (tool calling síncrono trava o áudio até a API responder).</span>
+        </div>
+        <div class="term-row">
+          <span class="term-pill">Context Rot</span>
+          Degradação progressiva da qualidade, latência e coerência do modelo quando o histórico cresce com fatos velhos, ruído e contradições não compactadas.
+          <span class="term-avoid">Evite: "falta de memória" (o problema geralmente é excesso de lixo no contexto, não falta de dados).</span>
+        </div>
+        <div class="term-row">
+          <span class="term-pill">Out-of-Band (Fora de Banda)</span>
+          Processamento executado fora do caminho síncrono da resposta ao usuário — como compactar histórico ou atualizar arquivos de memória após o turno.
+          <span class="term-avoid">Evite: "fazer depois no fim do dia" (out-of-band roda quase em tempo real, só que em paralelo).</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECK -->
+    <section style="--sec-color: var(--teal);">
+      <div class="sec-head">
+        <span class="sec-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </span>
+        <span class="sec-label">Check · Aplique o Conceito</span>
+      </div>
+
+      <div class="quiz-item" data-quiz>
+        <p class="quiz-q">1. Um colega diz: "Vamos trocar o LLM por um modelo 2x mais rápido para resolver os 6 segundos de silêncio quando o agente pesquisa passagens aéreas na ligação." Por que isso NÃO resolve o problema?</p>
+        <div class="quiz-opts">
+          <button class="quiz-btn" data-correct="false" data-reason="Mesmo que o LLM ficasse instantâneo (0 ms), o gargalo está na chamada síncrona à API de voos dentro do hot path.">Porque modelos menores erram mais nas buscas de voos.</button>
+          <button class="quiz-btn" data-correct="true" data-reason="Exato! Se a busca de voos roda de forma síncrona no hot path e leva 4–5 segundos, acelerar o LLM só economiza centenas de milissegundos — o silêncio continua acima dos 2 s em que a ligação parece quebrada. O conserto é estrutural: despachar a busca de forma assíncrona.">Porque o gargalo estrutural é a tool externa síncrona travando o hot path, não apenas o tempo do LLM.</button>
+          <button class="quiz-btn" data-correct="false" data-reason="A WhatsApp Business Calling API usa Opus via WebRTC (ou SIP) e tem transporte de baixa latência; o silêncio de 6 s vem do bloqueio no backend.">Porque o WhatsApp sempre adiciona 5 segundos de delay na rede.</button>
+        </div>
+        <div class="quiz-explain"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz>
+        <p class="quiz-q">2. Durante a ligação no WhatsApp, seu assistente encontra um link longo de endereço e um código Pix de 80 caracteres. Qual a melhor forma de entregar isso usando a arquitetura unificada (Voz + Texto)?</p>
+        <div class="quiz-opts">
+          <button class="quiz-btn" data-correct="false" data-reason="Ditar 80 caracteres alfanuméricos por voz é péssima UX e gera altíssimo custo de TTS/tempo de chamada.">Soletrar o código Pix inteiro na ligação para manter tudo em voz.</button>
+          <button class="quiz-btn" data-correct="true" data-reason="Perfeito! Como voz e texto compartilham a mesma thread e memória no WhatsApp, o hot path resume verbalmente em 2 segundos ('Mandei o endereço e o Pix aqui no chat') enquanto o plano assíncrono envia a mensagem de texto copiável.">Confirmar rapidamente por voz e disparar o endereço/código copiável na mesma conversa de texto do WhatsApp.</button>
+          <button class="quiz-btn" data-correct="false" data-reason="Desligar a chamada sem necessidade quebra a fluidez quando você já tem o canal de mensagens aberto no mesmo número.">Encerrar a ligação e pedir para o usuário mandar um "oi" por texto.</button>
+        </div>
+        <div class="quiz-explain"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz>
+        <p class="quiz-q">3. Você percebe que, após 3 semanas usando o assistente, o primeiro turno da ligação já demora 2,3 segundos só para o LLM começar a responder — mesmo sem chamar nenhuma tool. Qual peça da arquitetura está faltando?</p>
+        <div class="quiz-opts">
+          <button class="quiz-btn" data-correct="true" data-reason="Correto! Sem compactação out-of-band e montagem enxuta de contexto (perfil + one-pager + tarefas), o prompt cresce indefinidamente (context rot + TTFT alto), estourando o orçamento de voz mesmo sem tools.">Compactação assíncrona de memória e montagem enxuta de contexto no hot path.</button>
+          <button class="quiz-btn" data-correct="false" data-reason="Trocar WebRTC por SIP muda o protocolo de transporte, não o tamanho do prompt enviado ao LLM.">Trocar WebRTC por SIP na WhatsApp Business Calling API.</button>
+          <button class="quiz-btn" data-correct="false" data-reason="Aumentar o timeout do VAD só faz o agente esperar ainda mais silêncio antes de responder, piorando a latência.">Aumentar o tempo de silêncio do VAD para 1,5 segundo.</button>
+        </div>
+        <div class="quiz-explain"></div>
+      </div>
+    </section>
+
+    <!-- SOURCES -->
+    <section style="--sec-color: var(--sand);">
+      <div class="sec-head">
+        <span class="sec-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <span class="sec-label">Fontes Primárias</span>
+      </div>
+      <ul class="sources-list">
+        <li>
+          <a href="https://docs.livekit.io/agents/" target="_blank" rel="noopener">LiveKit Agents Documentation — Voice AI Architecture, Turn Detection &amp; Latency</a>
+          <span class="next-tag">Próxima leitura</span><br>
+          Referência técnica sobre pipeline em cascata vs. Speech-to-Speech, orçamento de latência (&lt; 500 ms / &lt; 1 s / &gt; 2 s), VAD e <em>barge-in</em>.
+        </li>
+        <li>
+          <a href="https://developers.facebook.com/docs/whatsapp/cloud-api/calling" target="_blank" rel="noopener">Meta for Developers — WhatsApp Business Calling API (Cloud API)</a><br>
+          Documentação oficial sobre <em>WhatsApp Leg</em> vs. <em>Business Leg</em>, webhooks <code>calls</code>, negociação SDP (WebRTC/Opus) e alternativa SIP.
+        </li>
+        <li>
+          <a href="https://supermemory.ai/blog" target="_blank" rel="noopener">Supermemory — How Instinct's Memory Works (Reverse-Engineering Teardown)</a><br>
+          Análise da memória em arquivos Markdown versionados com Git, busca via <code>grep</code>, <em>Memory One-Pager</em> e compactação assíncrona.
+        </li>
+        <li>
+          <a href="https://github.com/mariagorskikh/open-instinct" target="_blank" rel="noopener">GitHub — mariagorskikh/open-instinct (Maritime Blueprint)</a><br>
+          Arquitetura de referência open-source separando camada de canal/telefonia, orquestrador e ambiente de execução persistente.
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll('[data-quiz]').forEach((block) => {
+      const buttons = block.querySelectorAll('.quiz-btn');
+      const explain = block.querySelector('.quiz-explain');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          buttons.forEach((b) => b.classList.remove('is-right', 'is-wrong'));
+          const ok = btn.dataset.correct === 'true';
+          btn.classList.add(ok ? 'is-right' : 'is-wrong');
+          explain.textContent = (ok ? '✓ ' : '✗ ') + btn.dataset.reason;
+          explain.classList.add('visible');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

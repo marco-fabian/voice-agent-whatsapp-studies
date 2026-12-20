@@ -1,0 +1,52 @@
+{
+  "resumo": "Um Voice Agent no WhatsApp não pode rodar ferramentas lentas nem histórico gigante dentro do loop de áudio. Separar o sistema em Hot Path (< 800 ms) e Plano Assíncrono (subagentes + memória out-of-band) elimina o silêncio morto e mantém a ligação natural.",
+  "chapters": [
+    {"at": "liga pelo WhatsApp", "label": "O pedido real"},
+    {"at": "unico loop", "label": "Loop único: 9,4 s de silêncio"},
+    {"at": "dois relogios", "label": "Dois relógios incompatíveis"},
+    {"at": "Arquitetura em Dois Planos", "label": "Arquitetura em Dois Planos"},
+    {"at": "contexto enxuto", "label": "Contexto enxuto e Git"},
+    {"at": "delegacao assincrona", "label": "Delegação assíncrona e Barge-in"}
+  ],
+  "concepts": [
+    {"at": "unico loop", "term": "Loop único (síncrono)", "def": "Acoplar STT, LLM com histórico grande e tools no mesmo fio gera segundos de silêncio morto."},
+    {"at": "dois segundos parece", "term": "Limiar de latência (< 500 ms / > 2 s)", "def": "Abaixo de 500 ms parece humano; acima de 2 s a ligação parece quebrada mesmo com a resposta certa."},
+    {"at": "Business Leg", "term": "Business Leg (WebRTC / Opus)", "def": "Perna de mídia entre os servidores da Meta e o seu backend na WhatsApp Business Calling API."},
+    {"at": "Hot Path", "term": "Hot Path (Plano de Tempo Real)", "def": "Caminho crítico da voz com orçamento rígido (< 800 ms): só conversa em streaming e despacha trabalho."},
+    {"at": "Plano Assincrono", "term": "Plano Assíncrono", "def": "Subagentes e rotinas fora de banda que executam APIs lentas e manutenção de memória sem travar o áudio."},
+    {"at": "Markdown no Git", "term": "Memória out-of-band (Markdown + Git)", "def": "Compactação e versionamento de estado fora do caminho crítico para evitar context rot."},
+    {"at": "barge-in", "term": "Barge-in (Interrupção)", "def": "Detectar que o usuário falou por cima da IA, limpar o buffer de áudio imediatamente e voltar a ouvir."}
+  ],
+  "quiz": [
+    {
+      "q": "Trocar o LLM por um modelo 2x mais rápido resolve 6 segundos de silêncio quando o agente pesquisa voos numa ligação?",
+      "opts": [
+        "Sim, porque o LLM é sempre o maior gargalo em voz.",
+        "Não: se a API de voos roda de forma síncrona no Hot Path, o silêncio continua acima de 2 s; a solução é delegação assíncrona.",
+        "Não, porque o WhatsApp adiciona 5 s fixos de rede."
+      ],
+      "ok": 1,
+      "why": "Mesmo com LLM instantâneo, chamadas externas síncronas bloqueiam o loop de voz além dos 2 s em que a chamada parece quebrada."
+    },
+    {
+      "q": "Na ligação do WhatsApp, o agente achou um endereço longo e um código Pix de 80 caracteres. Qual a melhor entrega?",
+      "opts": [
+        "Soletrar os 80 caracteres na ligação para manter tudo em voz.",
+        "Confirmar em 2 s por voz e enviar o endereço/Pix copiável na mesma conversa de texto do WhatsApp.",
+        "Desligar a chamada e pedir pro usuário chamar por texto."
+      ],
+      "ok": 1,
+      "why": "Voz e texto compartilham a mesma thread no WhatsApp: o Hot Path resume rápido e o Plano Assíncrono entrega dados copiáveis no chat."
+    },
+    {
+      "q": "Após 3 semanas de uso, até turnos sem nenhuma tool passaram a levar 2,3 s de silêncio. O que faltou na arquitetura?",
+      "opts": [
+        "Compactação out-of-band e montagem enxuta de contexto (perfil + one-pager + tarefas) no Hot Path.",
+        "Trocar WebRTC por SIP na Business Leg.",
+        "Aumentar o timeout do VAD para 1,5 s."
+      ],
+      "ok": 0,
+      "why": "Sem compactação fora de banda, o histórico cresce sem freio (context rot + TTFT alto), estourando o orçamento de voz mesmo sem tools."
+    }
+  ]
+}

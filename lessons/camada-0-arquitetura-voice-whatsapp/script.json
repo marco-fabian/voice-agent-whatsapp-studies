@@ -1,0 +1,167 @@
+{
+ "title": "Arquitetura em Dois Planos",
+ "sub": "Voice Agents no WhatsApp sem silêncio morto",
+ "lang": "pt",
+ "lines": [
+  {
+   "id": "a1",
+   "who": "narr",
+   "text": "Imagine que você liga pelo WhatsApp pro seu assistente pessoal."
+  },
+  {
+   "id": "a2",
+   "who": "narr",
+   "text": "Você faz um pedido simples: vê se tenho quinta à tarde livre pro dentista e pega o endereço da clínica no meu e-mail."
+  },
+  {
+   "id": "a3",
+   "who": "narr",
+   "text": "No chat por texto, esperar dez segundos não incomoda ninguém. Mas numa ligação, você está com o telefone no ouvido.",
+   "concept": true
+  },
+  {
+   "id": "b1",
+   "who": "narr",
+   "text": "Agora veja o que quebra na primeira arquitetura que quase todo engenheiro monta: um único loop."
+  },
+  {
+   "id": "b2",
+   "who": "narr",
+   "text": "O áudio chega do WhatsApp pelo servidor da Meta."
+  },
+  {
+   "id": "b3",
+   "who": "narr",
+   "text": "A transcrição fecha a frase em seiscentos milissegundos."
+  },
+  {
+   "id": "b4",
+   "who": "narr",
+   "text": "O modelo recebe um histórico acumulado de trinta e cinco mil tokens. Só pra pensar, gasta quase dois segundos."
+  },
+  {
+   "id": "b5",
+   "who": "narr",
+   "text": "Já passaram dois vírgula quatro segundos de silêncio absoluto. Você pergunta: alô, caiu?",
+   "concept": true
+  },
+  {
+   "id": "b6",
+   "who": "narr",
+   "text": "Enquanto isso, o servidor continua travado. Consulta o Google Calendar: mais dois segundos."
+  },
+  {
+   "id": "b7",
+   "who": "narr",
+   "text": "Depois busca no Gmail e lê três e-mails da clínica: mais três vírgula quatro segundos."
+  },
+  {
+   "id": "b8",
+   "who": "narr",
+   "text": "Quando o áudio finalmente volta, já se passaram nove vírgula quatro segundos. A resposta atropela o seu segundo alô.",
+   "concept": true
+  },
+  {
+   "id": "b9",
+   "who": "narr",
+   "text": "Mesmo com a resposta certa, a ligação quebrou."
+  },
+  {
+   "id": "c1",
+   "who": "narr",
+   "text": "E o problema não é só velocidade do modelo. É um conflito entre dois relógios incompatíveis."
+  },
+  {
+   "id": "c2",
+   "who": "narr",
+   "text": "Nos benchmarks de voz da LiveKit, abaixo de quinhentos milissegundos parece humano. Abaixo de um segundo soa natural."
+  },
+  {
+   "id": "c3",
+   "who": "narr",
+   "text": "Acima de dois segundos parece quebrado.",
+   "concept": true
+  },
+  {
+   "id": "c4",
+   "who": "narr",
+   "text": "Já um agente autônomo com ferramentas e memória vive em outro relógio: dois a trinta segundos pra chamar APIs e ler histórico."
+  },
+  {
+   "id": "c5",
+   "who": "narr",
+   "text": "E na WhatsApp Business Calling API, a Meta mantém a Business Leg via WebRTC com codec Opus esperando fluxo contínuo. Silêncio longo derruba a experiência e até a chamada.",
+   "concept": true
+  },
+  {
+   "id": "d1",
+   "who": "narr",
+   "text": "A solução tem nome: Arquitetura em Dois Planos."
+  },
+  {
+   "id": "d2",
+   "who": "narr",
+   "text": "De um lado fica o Hot Path, o Plano de Tempo Real, com orçamento rígido abaixo de oitocentos milissegundos."
+  },
+  {
+   "id": "d3",
+   "who": "narr",
+   "text": "Do outro fica o Plano Assíncrono, que roda ferramentas lentas e manutenção de memória em paralelo."
+  },
+  {
+   "id": "d4",
+   "who": "narr",
+   "text": "O loop de voz só faz duas coisas: conversa rápido e despacha trabalho.",
+   "concept": true
+  },
+  {
+   "id": "e1",
+   "who": "narr",
+   "text": "Vamos repetir o mesmo pedido do dentista, vendo o que cada peça remove."
+  },
+  {
+   "id": "e2",
+   "who": "narr",
+   "text": "Primeiro: contexto enxuto, no estilo do Instinct. Em vez de trinta e cinco mil tokens, o Hot Path carrega só seu perfil, um resumo de uma página e as tarefas ativas."
+  },
+  {
+   "id": "e3",
+   "who": "narr",
+   "text": "Os arquivos Markdown no Git e a compactação rodam fora de banda, sem roubar um milissegundo da ligação.",
+   "concept": true
+  },
+  {
+   "id": "e4",
+   "who": "narr",
+   "text": "Segundo: delegação assíncrona. Em seiscentos e vinte milissegundos, o áudio em streaming já responde: tô checando quinta e seu e-mail."
+  },
+  {
+   "id": "e5",
+   "who": "narr",
+   "text": "Ao mesmo tempo, um subagente consulta o Calendar e o Gmail em paralelo, sem bloquear a voz.",
+   "concept": true
+  },
+  {
+   "id": "e6",
+   "who": "narr",
+   "text": "Três segundos depois, o resultado chega como evento. O assistente confirma quinta às três horas na ligação e manda o endereço copiável direto no chat do WhatsApp."
+  },
+  {
+   "id": "e7",
+   "who": "narr",
+   "text": "E se você interromper no meio da frase, o barge-in limpa o buffer de áudio na hora e passa a ouvir.",
+   "concept": true
+  },
+  {
+   "id": "g0",
+   "who": "narr",
+   "text": "Numa frase:"
+  },
+  {
+   "id": "g1",
+   "who": "narr",
+   "text": "voz responde em milissegundos, e o trabalho pesado roda fora do caminho.",
+   "concept": true
+  }
+ ]
+}
