@@ -1,0 +1,162 @@
+{
+ "title": "O Cano do WhatsApp",
+ "sub": "Calling API, WebRTC, Opus, SIP e regras da Meta",
+ "lang": "pt",
+ "lines": [
+  {
+   "id": "a1",
+   "who": "narr",
+   "text": "Imagine que você está na rua no quatro G e toca em ligar no WhatsApp pro seu assistente pessoal."
+  },
+  {
+   "id": "a2",
+   "who": "narr",
+   "text": "A Meta abre a chamada nove oito quatro um. Do outro lado, seu servidor roda num container atrás de um firewall."
+  },
+  {
+   "id": "a3",
+   "who": "narr",
+   "text": "Quem vem de chatbots de texto acha que o áudio vai chegar pronto dentro de um webhook HTTP.",
+   "concept": true
+  },
+  {
+   "id": "b1",
+   "who": "narr",
+   "text": "Agora veja o que quebra quando você tenta atender direto."
+  },
+  {
+   "id": "b2",
+   "who": "narr",
+   "text": "Primeiro: o webhook de chamada não traz áudio nenhum. Ele traz só um texto técnico chamado SDP Offer."
+  },
+  {
+   "id": "b3",
+   "who": "narr",
+   "text": "Segundo: se você manda accept direto, o celular mostra conectado enquanto o túnel ainda está abrindo."
+  },
+  {
+   "id": "b4",
+   "who": "narr",
+   "text": "Você fala alô, e os dois primeiros segundos somem cortados.",
+   "concept": true
+  },
+  {
+   "id": "b5",
+   "who": "narr",
+   "text": "Terceiro: se você esqueceu de anexar a faixa de áudio antes de responder, ou se o firewall bloqueou os pacotes, nada trafega."
+  },
+  {
+   "id": "b6",
+   "who": "narr",
+   "text": "Em vinte segundos de silêncio na rede, a Meta derruba a chamada com erro.",
+   "concept": true
+  },
+  {
+   "id": "c1",
+   "who": "narr",
+   "text": "Isso acontece porque voz em tempo real separa sinalização e mídia em dois canos diferentes."
+  },
+  {
+   "id": "c2",
+   "who": "narr",
+   "text": "A chamada tem duas pernas: a WhatsApp Leg liga o seu celular até a Meta, e a Business Leg liga a Meta até o seu servidor."
+  },
+  {
+   "id": "c3",
+   "who": "narr",
+   "text": "Na sinalização, o SDP é um contrato de texto que combina codec, criptografia e endereços."
+  },
+  {
+   "id": "c4",
+   "who": "narr",
+   "text": "Já a mídia real viaja depois em pacotes UDP contínuos com o codec Opus em quarenta e oito quilohertz, muito mais limpo que os oito quilohertz da telefonia antiga.",
+   "concept": true
+  },
+  {
+   "id": "c5",
+   "who": "narr",
+   "text": "Mas seu container tem um IP privado atrás de NAT. Como os pacotes atravessam o firewall?"
+  },
+  {
+   "id": "c6",
+   "who": "narr",
+   "text": "Entra o ICE: a Meta atua como ICE lite com IP público fixo, e seu servidor conduz os testes."
+  },
+  {
+   "id": "c7",
+   "who": "narr",
+   "text": "Ele consulta o STUN pra descobrir seu IP público lá fora. E se o firewall travar o caminho direto, o TURN entra como ponte pra encaminhar o áudio.",
+   "concept": true
+  },
+  {
+   "id": "d1",
+   "who": "narr",
+   "text": "Essa camada inteira é a WhatsApp Business Calling API."
+  },
+  {
+   "id": "d2",
+   "who": "narr",
+   "text": "Na Business Leg, você escolhe entre duas opções."
+  },
+  {
+   "id": "d3",
+   "who": "narr",
+   "text": "WebRTC direto via Webhooks e Graph API, com criptografia DTLS SRTP, ideal pra assistentes modernos de IA."
+  },
+  {
+   "id": "d4",
+   "who": "narr",
+   "text": "Ou SIP sobre TLS pra integrar com centrais telefônicas como Asterisk ou FreeSWITCH, desde que entreguem Opus em quarenta e oito quilohertz.",
+   "concept": true
+  },
+  {
+   "id": "e1",
+   "who": "narr",
+   "text": "Vamos repetir a chamada nove oito quatro um do jeito certo."
+  },
+  {
+   "id": "e2",
+   "who": "narr",
+   "text": "O webhook chega com o evento connect e o SDP Offer."
+  },
+  {
+   "id": "e3",
+   "who": "narr",
+   "text": "Seu servidor anexa a faixa de áudio primeiro, cria o SDP Answer e envia um pre accept antes de atender."
+  },
+  {
+   "id": "e4",
+   "who": "narr",
+   "text": "O túnel ICE com DTLS SRTP fecha em silêncio, sem derrubar a linha.",
+   "concept": true
+  },
+  {
+   "id": "e5",
+   "who": "narr",
+   "text": "Só então o servidor manda o accept. O áudio flui imediato em Opus nos dois sentidos, sem cortar o primeiro alô.",
+   "concept": true
+  },
+  {
+   "id": "e6",
+   "who": "narr",
+   "text": "E a regra de negócio da Meta fecha a conta: quando você liga pro assistente, a chamada é grátis."
+  },
+  {
+   "id": "e7",
+   "who": "narr",
+   "text": "Já quando o assistente liga pra você, há cobrança por duração e exigência de permissão explícita, senão a API bloqueia.",
+   "concept": true
+  },
+  {
+   "id": "g0",
+   "who": "narr",
+   "text": "Numa frase:"
+  },
+  {
+   "id": "g1",
+   "who": "narr",
+   "text": "o texto negocia o contrato, e o túnel de áudio fecha antes do alô.",
+   "concept": true
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+  "resumo": "Na WhatsApp Business Calling API, texto negocia o contrato (SDP Offer/Answer) e um tunel UDP separado leva a voz em Opus 48 kHz. Fechar ICE, STUN/TURN e DTLS-SRTP com pre_accept antes do accept evita cortar o primeiro Alo e impede a queda por timeout de 20 segundos.",
+  "chapters": [
+    {"at": "quatro G", "label": "Cenario 4G + NAT"},
+    {"at": "atender direto", "label": "3 falhas ao atender"},
+    {"at": "dois canos", "label": "Opus, ICE, STUN e TURN"},
+    {"at": "WhatsApp Business Calling", "label": "WebRTC vs. SIP/TLS"},
+    {"at": "Vamos repetir", "label": "Handshake e regras da Meta"}
+  ],
+  "concepts": [
+    {"at": "SDP Offer", "term": "SDP Offer / Answer", "def": "Contrato de texto que combina codec, criptografia e enderecos de rede antes da midia."},
+    {"at": "vinte segundos", "term": "Timeout de 20 s", "def": "Sem trafego de pacotes Opus na Business Leg por ~20 s, a Meta encerra a chamada."},
+    {"at": "Business Leg", "term": "WhatsApp Leg vs. Business Leg", "def": "A chamada tem duas pernas via Meta RTC; seu servidor nunca fala direto com o celular."},
+    {"at": "codec Opus", "term": "Opus 48 kHz em UDP", "def": "Codec wideband de baixa latencia com FEC nativo, muito superior aos 8 kHz da telefonia antiga."},
+    {"at": "STUN", "term": "ICE, STUN e TURN", "def": "Meta opera ICE-lite; seu servidor usa STUN para IP publico e TURN como relay atras de firewall."},
+    {"at": "WebRTC direto", "term": "WebRTC vs. SIP/TLS", "def": "WebRTC com DTLS-SRTP para stacks de IA; SIP sobre TLS para centrais como Asterisk ou FreeSWITCH."},
+    {"at": "pre accept", "term": "pre_accept antes do accept", "def": "Abre e fecha o tunel ICE + DTLS-SRTP em silencio antes de atender, evitando corte no Alo."},
+    {"at": "chamada é grátis", "term": "User vs. Business-Initiated", "def": "Usuario ligando sai gratis na Meta; IA ligando exige permissao explicita (senao erro 138006) e cobra por duracao."}
+  ],
+  "quiz": [
+    {
+      "q": "Sua chamada conecta, fica muda por 20 segundos e cai com FAILED mesmo apos devolver o SDP Answer. O que investigar primeiro?",
+      "opts": [
+        "Aumentar o timeout HTTP do endpoint que recebe o webhook da Meta.",
+        "Checar se addTrack() rodou antes de createAnswer() e se ICE/TURN fechou o envio de pacotes Opus.",
+        "Trocar Opus 48 kHz por G.711 8 kHz no SDP Answer."
+      ],
+      "ok": 1,
+      "why": "A Meta espera fluxo de pacotes RTP/Opus em ate ~20 s; esquecer addTrack() antes de createAnswer() ou falhar no NAT/TURN derruba a ligacao."
+    },
+    {
+      "q": "Os primeiros 1 a 2 segundos da fala do usuario sempre somem cortados no inicio da chamada. Como eliminar esse corte?",
+      "opts": [
+        "Enviar action pre_accept para concluir ICE e DTLS-SRTP antes de enviar action accept.",
+        "Mandar o primeiro audio em base64 na resposta JSON do webhook.",
+        "Desativar DTLS-SRTP para acelerar o inicio do stream."
+      ],
+      "ok": 0,
+      "why": "O fluxo em dois passos (pre_accept -> accept) fecha o tunel de midia antes de sinalizar atendimento no celular."
+    },
+    {
+      "q": "Ao tentar fazer o assistente ligar proativamente para o usuario as 8h, a API retorna erro 138006. Por que?",
+      "opts": [
+        "O firewall corporativo bloqueou o servidor STUN.",
+        "O certificado TLS do webhook expirou.",
+        "Chamadas Business-Initiated exigem permissao explicita previa do usuario (ja User-Initiated e gratis)."
+      ],
+      "ok": 2,
+      "why": "Sem permissao ativa para chamadas iniciadas pela empresa, a Meta bloqueia com erro 138006; quando o usuario liga, e gratis e sem permissao previa."
+    }
+  ]
+}

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Camada 1: O "Cano" do WhatsApp (Calling API, WebRTC/Opus, SIP e Regras da Meta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --subtle: #F5F7F9;
+      --ink-strong: #1B2632;
+      --ink: #263444;
+      --ink-muted: #4A5D72;
+      --ink-subtle: #677A8E;
+      --line: #E3E8ED;
+      --line-strong: #CBD3DB;
+      --sand-bg: #FCFAF7;
+      --sand-border: #E6D5C1;
+      --sand-ink: #5B4630;
+      --sand-arrow: #C9A96E;
+      --terms-ink: #5A4BD1;
+      --terms-bg: #ECEAFB;
+      --right-ink: #2F8A5B;
+      --right-bg: #E3F3EA;
+      --wrong-ink: #B83A31;
+      --wrong-bg: #FBE6E3;
+      --focus: #3767A8;
+      --blue: #3767A8;
+      --amber: #B87A12;
+      --purple: #5A4BD1;
+      --green: #2F8A5B;
+      --teal: #0E7C86;
+      --sand: #8A6A3F;
+      --code-bg: #0F161E;
+      --code-ink: #D9DFE5;
+      --radius: 4px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 16px 72px;
+    }
+
+    header {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3.4vw, 30px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+      color: var(--ink-strong);
+    }
+
+    .promise {
+      margin: 0;
+      font-size: 17px;
+      color: var(--ink-muted);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+      color: var(--ink-strong);
+    }
+
+    section {
+      margin-top: 36px;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sec-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius);
+      display: grid;
+      place-items: center;
+      flex: none;
+      background: color-mix(in srgb, var(--c) 12%, transparent);
+      color: var(--c);
+    }
+
+    .sec-icon svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .sec-label {
+      font-family: 'Oxanium', 'Onest', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--c);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1px 5px;
+      color: var(--ink-strong);
+      font-variant-numeric: tabular-nums;
+    }
+
+    pre {
+      margin: 16px 0;
+      padding: 14px 16px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+    }
+
+    pre code {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    figure {
+      margin: 20px 0;
+      padding: 16px;
+      background: var(--subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    figure svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .key-idea {
+      margin: 24px 0;
+      padding: 18px 20px;
+      background: var(--sand-bg);
+      border: 1px solid var(--sand-border);
+      border-radius: var(--radius);
+      color: var(--ink-strong);
+    }
+
+    .key-idea .sec-head {
+      margin-bottom: 8px;
+    }
+
+    .key-idea .sec-label {
+      color: var(--sand-ink);
+    }
+
+    .key-idea .sec-icon {
+      background: color-mix(in srgb, var(--sand) 14%, transparent);
+      color: var(--sand-ink);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14.5px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--subtle);
+      color: var(--ink-strong);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 13.5px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .card {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    .card-title {
+      font-weight: 600;
+      color: var(--ink-strong);
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .card-ok {
+      border-color: color-mix(in srgb, var(--right-ink) 35%, var(--line));
+      background: color-mix(in srgb, var(--right-bg) 45%, var(--bg));
+    }
+
+    .card-warn {
+      border-color: color-mix(in srgb, var(--amber) 35%, var(--line));
+      background: color-mix(in srgb, var(--sand-bg) 80%, var(--bg));
+    }
+
+    .terms {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .term-row {
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+      font-size: 15px;
+    }
+
+    .term-row:first-child {
+      border-top: 0;
+    }
+
+    .term-tag {
+      display: inline-block;
+      font-weight: 600;
+      color: var(--terms-ink);
+      background: var(--terms-bg);
+      padding: 1px 7px;
+      border-radius: var(--radius);
+      margin-right: 6px;
+      font-size: 13.5px;
+    }
+
+    .avoid {
+      display: block;
+      margin-top: 4px;
+      font-size: 13.5px;
+      color: var(--ink-subtle);
+    }
+
+    .quiz-item {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-q {
+      font-weight: 600;
+      color: var(--ink-strong);
+      margin-bottom: 10px;
+    }
+
+    .opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 7px 0;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .opt:hover {
+      background: var(--subtle);
+    }
+
+    .opt:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .opt.right {
+      background: var(--right-bg);
+      border-color: var(--right-ink);
+      color: var(--ink-strong);
+    }
+
+    .opt.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-ink);
+      color: var(--ink-strong);
+    }
+
+    .fb {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--ink-muted);
+      display: none;
+    }
+
+    .fb.show {
+      display: block;
+    }
+
+    .sources {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .sources li {
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+      font-size: 14.5px;
+    }
+
+    .sources li:first-child {
+      border-top: 0;
+    }
+
+    .sources a {
+      color: var(--blue);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .sources a:hover {
+      text-decoration: underline;
+    }
+
+    .next-badge {
+      display: inline-block;
+      margin-left: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--teal);
+      background: color-mix(in srgb, var(--teal) 12%, transparent);
+      padding: 1px 6px;
+      border-radius: var(--radius);
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .fb { display: block !important; }
+      .opt[data-ok="1"] { background: var(--right-bg); border-color: var(--right-ink); }
+    }
+  .vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Camada 1: O "Cano" do WhatsApp</h1>
+      <p class="promise">Como o audio em tempo real atravessa a WhatsApp Business Calling API, vence NAT e firewall com SDP/ICE/STUN/TURN, escolhe entre WebRTC/Opus e SIP/TLS, e obedece as regras da Meta.</p>
+    </header>
+<a class="vid" href="video.html"><img src="poster.jpg" alt=""><span>▶ Video</span></a>
+
+
+    <!-- MAPA -->
+    <figure aria-label="Mapa da WhatsApp Business Calling API">
+      <svg viewBox="0 0 720 215" xmlns="http://www.w3.org/2000/svg" font-family="Onest, sans-serif">
+        <defs>
+          <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#3767A8"/>
+          </marker>
+          <marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#C9A96E"/>
+          </marker>
+        </defs>
+
+        <!-- Celular -->
+        <rect x="16" y="42" width="144" height="68" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-width="1.2"/>
+        <text x="88" y="71" text-anchor="middle" font-size="13" font-weight="600" fill="#1B2632">Celular WhatsApp</text>
+        <text x="88" y="90" text-anchor="middle" font-size="11.5" fill="#4A5D72">4G / 5G · VoIP</text>
+
+        <!-- Meta RTC -->
+        <rect x="236" y="34" width="184" height="84" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+        <text x="328" y="62" text-anchor="middle" font-size="13.5" font-weight="600" fill="#5B4630">Meta RTC</text>
+        <text x="328" y="81" text-anchor="middle" font-size="11.5" fill="#5B4630">Calling API · ICE-lite</text>
+        <text x="328" y="99" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#8A6A3F">timeout ~20 s</text>
+
+        <!-- Seu Servidor -->
+        <rect x="520" y="34" width="184" height="84" rx="4" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.5"/>
+        <text x="612" y="62" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1B2632">Seu Servidor</text>
+        <text x="612" y="81" text-anchor="middle" font-size="11.5" fill="#4A5D72">ICE-controlling · NAT</text>
+        <text x="612" y="99" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#3767A8">Opus 48 kHz</text>
+
+        <!-- STUN / TURN -->
+        <rect x="520" y="152" width="184" height="48" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-width="1.2"/>
+        <text x="612" y="173" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1B2632">STUN / TURN</text>
+        <text x="612" y="190" text-anchor="middle" font-size="11" fill="#4A5D72">IP publico / Relay UDP</text>
+
+        <!-- WhatsApp Leg -->
+        <line x1="160" y1="76" x2="232" y2="76" stroke="#3767A8" stroke-width="1.8" marker-start="url(#as)" marker-end="url(#ab)"/>
+        <text x="196" y="66" text-anchor="middle" font-size="10.5" font-weight="600" fill="#4A5D72">WhatsApp Leg</text>
+
+        <!-- Sinalizacao (topo) -->
+        <line x1="420" y1="54" x2="516" y2="54" stroke="#3767A8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ab)"/>
+        <text x="468" y="45" text-anchor="middle" font-size="10.5" fill="#3767A8">Webhook SDP</text>
+
+        <!-- Midia Business Leg (baixo) -->
+        <line x1="424" y1="96" x2="516" y2="96" stroke="#C9A96E" stroke-width="2.2" marker-start="url(#as)" marker-end="url(#ab)"/>
+        <text x="470" y="114" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5B4630">Business Leg</text>
+        <text x="470" y="128" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#677A8E">WebRTC ou SIP/TLS</text>
+
+        <!-- Servidor <-> STUN/TURN -->
+        <line x1="612" y1="118" x2="612" y2="148" stroke="#677A8E" stroke-width="1.4" stroke-dasharray="3 3" marker-start="url(#as)" marker-end="url(#ab)"/>
+      </svg>
+    </figure>
+
+    <!-- 1. CENARIO -->
+    <section>
+      <div class="sec-head" style="--c: var(--blue)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+        <span class="sec-label">1 · Cenario real</span>
+      </div>
+      <h2>Voce liga do 4G para um servidor atras de firewall</h2>
+      <p>Voce esta na rua no 4G e toca no botao de ligar do WhatsApp para o seu assistente pessoal. A Meta cria a chamada <code>wacid.9841</code>. Do outro lado, seu backend roda em um container na nuvem atras de um roteador/NAT com IP privado <code>10.0.1.14</code>.</p>
+      <p>Quem vem de bots de texto no WhatsApp costuma presumir que ligacao funciona igual a mensagem: chega um <code>POST</code> com o audio no Webhook e voce devolve a resposta de voz no HTTP. Na pratica, esse modelo nao existe para voz em tempo real.</p>
+    </section>
+
+    <!-- 2. O QUE QUEBRA -->
+    <section>
+      <div class="sec-head" style="--c: var(--amber)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <span class="sec-label">2 · O que quebra</span>
+      </div>
+      <h2>Corte no "Alo?" e queda abrupta em 20 segundos</h2>
+      <p>Na chamada <code>wacid.9841</code>, tres falhas aparecem assim que voce tenta responder direto sem preparar o tunel de midia:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Relogio</th>
+            <th>Erro no backend</th>
+            <th>O que acontece na ligacao</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">0,0 s</td>
+            <td>Espera audio dentro do Webhook <code>calls</code></td>
+            <td>O Webhook nao traz audio; entrega apenas texto (<code>SDP Offer</code>) para negociar a conexao.</td>
+          </tr>
+          <tr>
+            <td class="mono">0,5 s</td>
+            <td>Envia <code>accept</code> direto sem <code>pre_accept</code></td>
+            <td>O celular marca "Conectado" enquanto ICE e DTLS ainda negociam: os primeiros 1 a 2 segundos ("Alo?") somem cortados.</td>
+          </tr>
+          <tr>
+            <td class="mono">20,0 s</td>
+            <td>Esquece <code>addTrack()</code> antes de <code>createAnswer()</code> ou falha no NAT</td>
+            <td>Sem pacotes RTP/Opus fluindo em cerca de <strong>20 segundos</strong>, a Meta mata a chamada com <code>status: FAILED</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 3. POR QUE QUEBRA -->
+    <section>
+      <div class="sec-head" style="--c: var(--purple)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
+        <span class="sec-label">3 · Por que quebra</span>
+      </div>
+      <h2>Sinalizacao e Midia sao dois canos diferentes</h2>
+      <p>O transporte de voz do WhatsApp obedece tres regras estruturais que explicam todas essas falhas:</p>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">1. Duas pernas separadas</div>
+          <p>O celular nunca envia pacotes direto ao seu servidor. A <strong>WhatsApp Leg</strong> vai do celular ate a Meta; a <strong>Business Leg</strong> vai da Meta ate o seu servidor.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">2. Texto negocia, UDP transporta</div>
+          <p>Webhooks e Graph API carregam apenas <strong>sinalizacao</strong> (<code>SDP Offer</code> / <code>Answer</code>). A voz real flui em pacotes UDP criptografados (DTLS-SRTP) a cada ~20 ms, sem travamentos de retransmissao TCP.</p>
+        </div>
+      </div>
+      <p><strong>3. Atravessar NAT e Firewall (ICE, STUN e TURN):</strong> seu container tem um IP privado (<code>10.0.1.14</code>). A Meta opera em modo <strong>ICE-lite</strong> (ja tem IP publico fixo), enquanto seu servidor assume o papel <strong>ICE-controlling</strong>: usa <strong>STUN</strong> para descobrir seu IP:porta publicos vistos de fora e recorre a um servidor <strong>TURN</strong> (relay) quando um firewall corporativo bloqueia UDP direto.</p>
+
+      <figure aria-label="Como ICE, STUN e TURN atravessam NAT e firewall">
+        <svg viewBox="0 0 720 190" xmlns="http://www.w3.org/2000/svg" font-family="Onest, sans-serif">
+          <defs>
+            <marker id="b2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#3767A8"/></marker>
+            <marker id="s2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#C9A96E"/></marker>
+            <marker id="r2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#B83A31"/></marker>
+          </defs>
+          <!-- Servidor privado -->
+          <rect x="18" y="64" width="150" height="62" rx="4" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.4"/>
+          <text x="93" y="89" text-anchor="middle" font-size="13" font-weight="600" fill="#1B2632">Seu Servidor</text>
+          <text x="93" y="109" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#4A5D72">10.0.1.14 (NAT)</text>
+
+          <!-- Parede NAT/Firewall -->
+          <line x1="226" y1="22" x2="226" y2="168" stroke="#B83A31" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="226" y="14" text-anchor="middle" font-size="11" font-weight="600" fill="#B83A31">NAT / Firewall</text>
+
+          <!-- STUN -->
+          <rect x="292" y="22" width="160" height="52" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-width="1.2"/>
+          <text x="372" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1B2632">STUN (descoberta)</text>
+          <text x="372" y="61" text-anchor="middle" font-size="11" fill="#4A5D72">"Seu IP publico e X:Y"</text>
+
+          <!-- TURN -->
+          <rect x="292" y="116" width="160" height="52" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.4"/>
+          <text x="372" y="138" text-anchor="middle" font-size="12.5" font-weight="600" fill="#5B4630">TURN (relay)</text>
+          <text x="372" y="155" text-anchor="middle" font-size="11" fill="#5B4630">Ponte se UDP bloquear</text>
+
+          <!-- Meta RTC -->
+          <rect x="536" y="64" width="164" height="62" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-width="1.4"/>
+          <text x="618" y="89" text-anchor="middle" font-size="13" font-weight="600" fill="#1B2632">Meta RTC</text>
+          <text x="618" y="109" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#4A5D72">IP publico (ICE-lite)</text>
+
+          <!-- Setas -->
+          <path d="M 168 82 L 288 48" fill="none" stroke="#3767A8" stroke-width="1.5" marker-end="url(#b2)"/>
+          <path d="M 168 95 L 532 95" fill="none" stroke="#3767A8" stroke-width="1.8" marker-start="url(#s2)" marker-end="url(#b2)"/>
+          <text x="372" y="90" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3767A8">Caminho direto (pos-STUN)</text>
+
+          <path d="M 168 110 L 288 142" fill="none" stroke="#C9A96E" stroke-width="1.7" marker-end="url(#s2)"/>
+          <path d="M 452 142 L 534 110" fill="none" stroke="#C9A96E" stroke-width="1.7" marker-end="url(#s2)"/>
+        </svg>
+      </figure>
+    </section>
+
+    <!-- 4. NOME TECNICO + WEBRTC VS SIP -->
+    <section>
+      <div class="sec-head" style="--c: var(--sand)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <span class="sec-label">4 · O nome tecnico</span>
+      </div>
+      <h2>WhatsApp Business Calling API: WebRTC/Opus vs. SIP sobre TLS</h2>
+      <div class="key-idea">
+        <div class="sec-head">
+          <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></svg></div>
+          <span class="sec-label">Ideia central</span>
+        </div>
+        <p>Na <strong>Business Leg</strong>, voce escolhe entre <strong>WebRTC nativo</strong> (sinalizado via Webhooks + Graph API) ou <strong>SIP sobre TLS</strong> (<code>wa.meta.vc</code>). Em ambos os casos, a midia exige criptografia (DTLS-SRTP ou SDES-SRTP) e negocia o codec <strong>Opus 48 kHz</strong>.</p>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Dimensao</th>
+            <th>WebRTC via Cloud API</th>
+            <th>SIP sobre TLS (<code>wa.meta.vc</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sinalizacao</strong></td>
+            <td>Webhook <code>calls</code> + <code>POST /calls</code> (<code>pre_accept</code>, <code>accept</code>, <code>terminate</code>)</td>
+            <td>SIP padrao (<code>INVITE</code>, <code>200 OK</code>, <code>ACK</code>, <code>BYE</code>) obrigatorio sobre TLS</td>
+          </tr>
+          <tr>
+            <td><strong>Criptografia</strong></td>
+            <td>DTLS-SRTP nativo</td>
+            <td>SDES-SRTP; mTLS aceito apenas quando a Meta conecta ao seu servidor</td>
+          </tr>
+          <tr>
+            <td><strong>Codec de voz</strong></td>
+            <td>Opus 48 kHz nativo (wideband, FEC)</td>
+            <td>Opus 48 kHz (PBXs G.711 8 kHz precisam de transcodificacao via <code>rtpengine</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Melhor uso</strong></td>
+            <td>Assistentes de voz modernos em Node/Python/LiveKit sem central legada</td>
+            <td>Integrar com Asterisk, FreeSWITCH ou trunks SIP corporativos existentes</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 5. A SOLUCAO -->
+    <section>
+      <div class="sec-head" style="--c: var(--green)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <span class="sec-label">5 · Como resolve</span>
+      </div>
+      <h2>O handshake limpo da chamada <code>wacid.9841</code></h2>
+      <p>Repetindo a mesma ligacao na ordem exata exigida pela Meta, cada passo elimina uma falha especifica:</p>
+
+      <figure aria-label="Sequencia oficial connect, pre_accept e accept">
+        <svg viewBox="0 0 720 246" xmlns="http://www.w3.org/2000/svg" font-family="Onest, sans-serif">
+          <defs>
+            <marker id="b3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#3767A8"/></marker>
+            <marker id="s3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#C9A96E"/></marker>
+          </defs>
+          <!-- Colunas -->
+          <rect x="24" y="10" width="152" height="34" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.3"/>
+          <text x="100" y="32" text-anchor="middle" font-size="13" font-weight="600" fill="#5B4630">Meta RTC</text>
+          <line x1="100" y1="44" x2="100" y2="236" stroke="#CBD3DB" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+          <rect x="524" y="10" width="172" height="34" rx="4" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.3"/>
+          <text x="610" y="32" text-anchor="middle" font-size="13" font-weight="600" fill="#1B2632">Seu Servidor</text>
+          <line x1="610" y1="44" x2="610" y2="236" stroke="#CBD3DB" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+          <!-- 1. connect -->
+          <line x1="104" y1="70" x2="604" y2="70" stroke="#3767A8" stroke-width="1.8" marker-end="url(#b3)"/>
+          <text x="355" y="62" text-anchor="middle" font-size="12" font-family="JetBrains Mono, monospace" fill="#3767A8">1. Webhook event="connect" + SDP Offer (wacid.9841)</text>
+
+          <!-- 2. addTrack -->
+          <rect x="448" y="84" width="248" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1.2"/>
+          <text x="572" y="105" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace" fill="#1B2632">setRemote -> addTrack -> createAnswer</text>
+
+          <!-- 3. pre_accept -->
+          <line x1="604" y1="142" x2="106" y2="142" stroke="#C9A96E" stroke-width="1.8" marker-end="url(#s3)"/>
+          <text x="355" y="134" text-anchor="middle" font-size="12" font-family="JetBrains Mono, monospace" fill="#5B4630">2. POST /calls action="pre_accept" + SDP Answer</text>
+
+          <!-- 4. ICE + DTLS -->
+          <rect x="210" y="156" width="290" height="26" rx="4" fill="#E3F3EA" stroke="#2F8A5B" stroke-width="1.1"/>
+          <text x="355" y="173" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2F8A5B">ICE + DTLS-SRTP fecham o tunel antes de atender</text>
+
+          <!-- 5. accept -->
+          <line x1="604" y1="204" x2="106" y2="204" stroke="#3767A8" stroke-width="1.8" marker-end="url(#b3)"/>
+          <text x="355" y="196" text-anchor="middle" font-size="12" font-family="JetBrains Mono, monospace" fill="#3767A8">3. POST /calls action="accept" + SDP Answer</text>
+
+          <!-- 6. Opus -->
+          <line x1="108" y1="228" x2="602" y2="228" stroke="#2F8A5B" stroke-width="2.6" marker-start="url(#s3)" marker-end="url(#b3)"/>
+          <text x="355" y="222" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2F8A5B">Stream bidirecional Opus 48 kHz (zero "Alo?" cortado)</text>
+        </svg>
+      </figure>
+
+      <pre><code>// POST /v21.0/&lt;PHONE_NUMBER_ID&gt;/calls  (passo 1: pre_accept, depois passo 2: accept)
+{
+  "messaging_product": "whatsapp",
+  "call_id": "wacid.9841",
+  "action": "pre_accept",
+  "session": { "sdp_type": "answer", "sdp": "v=0\r\n... a=rtpmap:111 opus/48000/2 ..." }
+}</code></pre>
+
+      <div class="grid-2">
+        <div class="card card-ok">
+          <div class="card-title">User-Initiated (voce liga)</div>
+          <p><strong>Gratis ($0)</strong> na Meta e sem permissao previa por chamada. Voce so configura horarios (<em>Call Hours</em>) e visibilidade do icone. Ideal para assistente pessoal.</p>
+        </div>
+        <div class="card card-warn">
+          <div class="card-title">Business-Initiated (IA liga)</div>
+          <p><strong>Cobrada por duracao</strong> e exige permissao explicita previa do usuario. Sem permissao ativa, a Meta bloqueia com o erro <code>138006</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- GLOSSARIO -->
+    <section>
+      <div class="sec-head" style="--c: var(--purple)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <span class="sec-label">Termos</span>
+      </div>
+      <h2>Vocabulario essencial desta camada</h2>
+      <div class="terms">
+        <div class="term-row">
+          <span class="term-tag">Business Leg</span> Perna de sinalizacao e midia entre a infraestrutura RTC da Meta e o seu servidor (WebRTC/Opus ou SIP/TLS).
+          <span class="avoid">Evite: "conexao direta com o celular".</span>
+        </div>
+        <div class="term-row">
+          <span class="term-tag">SDP (Offer / Answer)</span> Contrato em texto (RFC 8866) que negocia codec (<code>Opus/48000</code>), chaves DTLS e candidatos de rede antes do audio.
+          <span class="avoid">Evite: confundir com o stream de audio em si.</span>
+        </div>
+        <div class="term-row">
+          <span class="term-tag">pre_accept</span> Acao da Graph API que aquece e fecha ICE + DTLS-SRTP antes do <code>accept</code>, evitando corte das primeiras palavras.
+          <span class="avoid">Evite: chamar <code>accept</code> a frio sem preparar a midia.</span>
+        </div>
+        <div class="term-row">
+          <span class="term-tag">ICE / STUN / TURN</span> Orquestracao de rota (ICE: Meta <em>ICE-lite</em>, servidor <em>ICE-controlling</em>), descoberta de IP publico (STUN) e ponte de fallback atras de firewall (TURN).
+          <span class="avoid">Evite: subir producao so com STUN sem fallback TURN.</span>
+        </div>
+        <div class="term-row">
+          <span class="term-tag">Opus 48 kHz</span> Codec de voz de baixa latencia com correcao de perda de pacotes (FEC), obrigatorio na Business Leg.
+          <span class="avoid">Evite: enviar G.711 8 kHz sem transcodificacao.</span>
+        </div>
+        <div class="term-row">
+          <span class="term-tag">Erro 138006</span> Bloqueio da Meta ao tentar uma ligacao <em>Business-Initiated</em> sem permissao explicita ativa do usuario.
+          <span class="avoid">Evite: tratar como falha de rede ou de SDP.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECK -->
+    <section>
+      <div class="sec-head" style="--c: var(--teal)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <span class="sec-label">Check</span>
+      </div>
+      <h2>Aplique o que voce aprendeu</h2>
+
+      <div class="quiz-item" data-why="Sem vincular a faixa local via addTrack() antes de createAnswer(), ou sem fechar rota ICE/TURN, nenhum pacote Opus flui e a Meta encerra a chamada em ~20 segundos.">
+        <div class="quiz-q">1. A chamada conecta no WhatsApp, fica muda por 20 segundos e cai com <code>FAILED</code>, mesmo apos o backend retornar o SDP Answer. Qual causa atacar primeiro?</div>
+        <button class="opt" data-ok="0">Aumentar o timeout HTTP do servidor que recebe o Webhook da Meta.</button>
+        <button class="opt" data-ok="1">Verificar se <code>addTrack()</code> foi chamado antes de <code>createAnswer()</code> e se ICE/TURN esta entregando pacotes Opus.</button>
+        <button class="opt" data-ok="0">Trocar o codec Opus 48 kHz por G.711 8 kHz no SDP Answer.</button>
+        <div class="fb"></div>
+      </div>
+
+      <div class="quiz-item" data-why="O pre_accept conclui o handshake ICE e DTLS-SRTP antes de liberar o atendimento final no accept, eliminando o corte inicial de 1 a 2 segundos.">
+        <div class="quiz-q">2. Todo inicio de ligacao corta o primeiro "Alo, tudo bem?" do usuario, mas o restante da conversa funciona normal. Qual mudanca resolve isso?</div>
+        <button class="opt" data-ok="1">Enviar <code>action: "pre_accept"</code> para fechar a midia antes de enviar <code>action: "accept"</code>.</button>
+        <button class="opt" data-ok="0">Enviar o audio de saudacao em base64 dentro da resposta do Webhook.</button>
+        <button class="opt" data-ok="0">Desligar a criptografia DTLS-SRTP para economizar tempo de handshake.</button>
+        <div class="fb"></div>
+      </div>
+
+      <div class="quiz-item" data-why="Chamadas iniciadas pela empresa (Business-Initiated) exigem permissao explicita e sao cobradas; se o usuario iniciar a ligacao (User-Initiated), o transporte da Meta e gratis.">
+        <div class="quiz-q">3. Voce tenta fazer o assistente ligar proativamente as 8h e recebe erro <code>138006</code>. Qual e a explicacao correta?</div>
+        <button class="opt" data-ok="0">O servidor SIP nao apresentou certificado mTLS valido para a Meta.</button>
+        <button class="opt" data-ok="0">O firewall bloqueou o servidor STUN na porta UDP 3478.</button>
+        <button class="opt" data-ok="1">Chamadas Business-Initiated exigem permissao explicita previa do usuario (e sao cobradas; ja User-Initiated e gratis).</button>
+        <div class="fb"></div>
+      </div>
+    </section>
+
+    <!-- FONTES -->
+    <section>
+      <div class="sec-head" style="--c: var(--blue)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+        <span class="sec-label">Fontes primarias</span>
+      </div>
+      <h2>Onde aprofundar</h2>
+      <ul class="sources">
+        <li><a href="https://developers.facebook.com/docs/whatsapp/cloud-api/calling" target="_blank" rel="noopener">Meta for Developers: WhatsApp Business Calling API</a><span class="next-badge">Proxima leitura</span><br>Documentacao oficial de Webhooks <code>calls</code>, <code>pre_accept</code>/<code>accept</code>, WebRTC SDP, SIP sobre TLS e permissoes.</li>
+        <li><a href="https://datatracker.ietf.org/doc/html/rfc8866" target="_blank" rel="noopener">IETF RFC 8866: Session Description Protocol (SDP)</a><br>Especificacao do formato de texto trocado em Offer e Answer na negociacao WebRTC e SIP.</li>
+        <li><a href="https://datatracker.ietf.org/doc/html/rfc6716" target="_blank" rel="noopener">IETF RFC 6716: Opus Interactive Audio Codec</a><br>Detalhes tecnicos do codec Opus 48 kHz (baixa latencia, wideband/fullband e FEC).</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.quiz-item').forEach((item) => {
+      const fb = item.querySelector('.fb');
+      const why = item.dataset.why;
+      item.querySelectorAll('.opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          item.querySelectorAll('.opt').forEach((b) => b.classList.remove('right', 'wrong'));
+          const ok = btn.dataset.ok === '1';
+          btn.classList.add(ok ? 'right' : 'wrong');
+          fb.textContent = (ok ? 'Correto. ' : 'Nao exatamente. ') + why;
+          fb.classList.add('show');
+        });
+      });
+    });
+  </script>
+</body>
+</html>
