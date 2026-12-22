@@ -1,0 +1,51 @@
+{
+  "resumo": "VAD acustico detecta som, mas nao fim de pensamento. Combinar Silero VAD com End-of-Utterance semantico (0,5 s a 3,0 s), AEC3 contra eco, filtro adaptativo de backchannel e barge-in com flush + truncate na playout position evita atropelos, paradas falsas e memoria fantasma.",
+  "chapters": [
+    {"at": "falar e de calar", "label": "Cenario: remarcando o voo"},
+    {"at": "silêncio fixo", "label": "3 falhas do VAD fixo"},
+    {"at": "três confusões", "label": "Silencio, backchannel e buffer"},
+    {"at": "Turn-taking Semântico", "label": "EOU semantico, AEC3 e filtro"},
+    {"at": "três ações juntas", "label": "Barge-in + Truncate"}
+  ],
+  "concepts": [
+    {"at": "quinhentos milissegundos", "term": "VAD de Silencio Fixo", "def": "Fechar turno so por silencio fixo (500 ms) atropela pausas naturais de pensamento."},
+    {"at": "Memória fantasma", "term": "Memoria Fantasma", "def": "Salvar no contexto palavras que morreram no buffer e nunca chegaram ao ouvido."},
+    {"at": "Silero", "term": "Silero VAD", "def": "Detector acustico rapido que separa voz de silencio, sem entender gramatica ou intencao."},
+    {"at": "End-of-Utterance", "term": "End-of-Utterance (EOU)", "def": "Modelo semantico que ajusta a espera entre min_delay (0,5 s) e max_delay (3,0 s)."},
+    {"at": "cancelamento de eco", "term": "AEC (Cancelamento de Eco)", "def": "Subtrai a voz da propria IA do microfone no viva-voz, evitando auto-interrupcao."},
+    {"at": "backchannel", "term": "Backchanneling", "def": "Continuadores como aham e ta indicam escuta ativa e nao devem interromper a IA."},
+    {"at": "playout position", "term": "Playout Position e Truncate", "def": "Le o ponto exato reproduzido no alto-falante e trunca o historico do LLM naquela palavra."}
+  ],
+  "quiz": [
+    {
+      "q": "Para parar de cortar usuarios que pausam pensando, um dev subiu o silencio fixo do VAD para 2,5 s em todas as falas. Qual e o problema e a correcao certa?",
+      "opts": [
+        "Toda resposta fica 2,5 s mais lenta; a solucao e End-of-Utterance semantico entre min_delay (0,5 s) e max_delay (3,0 s).",
+        "O codec Opus cai para 8 kHz; a solucao e mudar para SIP sobre TLS.",
+        "Resolve completamente o problema sem impacto de latencia."
+      ],
+      "ok": 0,
+      "why": "Silencio fixo longo penaliza perguntas curtas e completas; o EOU semantico so estende a espera quando a frase esta incompleta."
+    },
+    {
+      "q": "No viva-voz do celular, o agente comeca a falar, se corta sozinho apos 1 segundo e entra em silencio. Qual camada falhou?",
+      "opts": [
+        "Falta configurar servidor TURN na Business Leg.",
+        "AEC (cancelamento de eco acustico): a IA ouviu a propria voz no microfone e disparou auto-interrupcao.",
+        "O TTFT do modelo de linguagem esta alto demais."
+      ],
+      "ok": 1,
+      "why": "Sem AEC subtraindo o audio de saida do microfone, a propria voz do agente dispara o VAD."
+    },
+    {
+      "q": "O audio cala na hora durante o barge-in, mas no proximo turno a IA cita detalhes que nunca chegaram a tocar no celular. O que faltou?",
+      "opts": [
+        "Trocar de Cascata em Streaming para Speech-to-Speech.",
+        "Ativar resume_false_interruption.",
+        "Truncar o historico do LLM na playout position real (o que o usuario de fato ouviu)."
+      ],
+      "ok": 2,
+      "why": "Sem truncamento sincronizado a playout position (ex.: conversation.item.truncate), o contexto mantem palavras descartadas no buffer."
+    }
+  ]
+}

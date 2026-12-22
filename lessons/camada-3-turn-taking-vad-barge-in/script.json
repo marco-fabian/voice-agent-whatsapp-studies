@@ -1,0 +1,135 @@
+{
+ "title": "Turn-taking, VAD e Barge-in",
+ "sub": "Como saber a hora de falar, ignorar eco e truncar o histórico",
+ "lang": "pt",
+ "lines": [
+  {
+   "id": "a1",
+   "who": "narr",
+   "text": "Agora que seu agente já responde rápido, surge o problema mais humano da conversa: saber a hora exata de falar e de calar."
+  },
+  {
+   "id": "a2",
+   "who": "narr",
+   "text": "Imagine você remarcando um voo pelo WhatsApp. Você fala: quero mudar o voo de sexta... pausa setecentos milissegundos pensando... pra terça de manhã."
+  },
+  {
+   "id": "a3",
+   "who": "narr",
+   "text": "Depois, enquanto o assistente lê três horários, você solta um aham confirmando, e logo depois corta de verdade: espera, pega a das oito.",
+   "concept": true
+  },
+  {
+   "id": "b1",
+   "who": "narr",
+   "text": "Veja três coisas que quebram quando você usa só um detector de silêncio fixo."
+  },
+  {
+   "id": "b2",
+   "who": "narr",
+   "text": "Primeiro: com silêncio fixo de quinhentos milissegundos, sua pausa de setecentos milissegundos dispara o turno cedo demais. A inteligência artificial te atropela no meio do raciocínio."
+  },
+  {
+   "id": "b3",
+   "who": "narr",
+   "text": "Segundo: quando você diz um simples aham, ou quando o som do viva-voz vaza no microfone, o detector acha que é interrupção e trava a fala.",
+   "concept": true
+  },
+  {
+   "id": "b4",
+   "who": "narr",
+   "text": "Terceiro: o servidor gera áudio três segundos à frente do seu ouvido. Quando você corta nas oito horas, o histórico ainda salva a frase inteira sobre a bagagem das onze."
+  },
+  {
+   "id": "b5",
+   "who": "narr",
+   "text": "No turno seguinte, o modelo cobra uma informação que você nunca ouviu. Memória fantasma.",
+   "concept": true
+  },
+  {
+   "id": "c1",
+   "who": "narr",
+   "text": "Isso quebra por três confusões clássicas."
+  },
+  {
+   "id": "c2",
+   "who": "narr",
+   "text": "Silêncio acústico não é fim de pensamento. Um VAD como o Silero só sabe se há voz ou silêncio, mas não entende gramática."
+  },
+  {
+   "id": "c3",
+   "who": "narr",
+   "text": "Som no microfone também não significa interrupção: pode ser eco da própria IA ou um backchannel como aham, que significa pode continuar.",
+   "concept": true
+  },
+  {
+   "id": "c4",
+   "who": "narr",
+   "text": "E velocidade de geração não é velocidade de reprodução. O servidor sempre está segundos à frente do alto-falante."
+  },
+  {
+   "id": "d1",
+   "who": "narr",
+   "text": "A solução junta três camadas: Turn-taking Semântico, filtro de interrupção e Barge-in sincronizado."
+  },
+  {
+   "id": "d2",
+   "who": "narr",
+   "text": "Primeiro: o Silero VAD trabalha junto de um detector semântico de fim de turno, chamado End-of-Utterance."
+  },
+  {
+   "id": "d3",
+   "who": "narr",
+   "text": "Quando você pausa em voo de sexta, o modelo percebe que a frase está incompleta e estende a espera entre meio segundo e três segundos."
+  },
+  {
+   "id": "d4",
+   "who": "narr",
+   "text": "Assim que você fecha com pra terça de manhã, ele confirma o fim da ideia e responde em meio segundo.",
+   "concept": true
+  },
+  {
+   "id": "e1",
+   "who": "narr",
+   "text": "Segundo: cancelamento de eco, o AEC, subtrai a voz da própria IA antes do VAD, evitando auto-interrupção no viva-voz."
+  },
+  {
+   "id": "e2",
+   "who": "narr",
+   "text": "E um filtro adaptativo de backchannel ignora o seu aham. Se um ruído disparar alarme falso e você ficar quieto por dois segundos, a IA retoma a fala sozinha.",
+   "concept": true
+  },
+  {
+   "id": "f1",
+   "who": "narr",
+   "text": "Terceiro: quando você interrompe de verdade dizendo espera, pega a das oito, o Barge-in executa três ações juntas."
+  },
+  {
+   "id": "f2",
+   "who": "narr",
+   "text": "Limpa na hora o buffer de áudio e cancela a geração em voo."
+  },
+  {
+   "id": "f3",
+   "who": "narr",
+   "text": "Lê a posição exata que saiu no alto-falante, a playout position."
+  },
+  {
+   "id": "f4",
+   "who": "narr",
+   "text": "E trunca o histórico do modelo exatamente em oito horas, apagando da memória a bagagem das onze que você nunca ouviu.",
+   "concept": true
+  },
+  {
+   "id": "g0",
+   "who": "narr",
+   "text": "Numa frase:"
+  },
+  {
+   "id": "g1",
+   "who": "narr",
+   "text": "o VAD ouve som, o turno entende o fim da ideia, e o barge-in corta o áudio e o histórico juntos.",
+   "concept": true
+  }
+ ]
+}

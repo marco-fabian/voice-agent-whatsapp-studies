@@ -19,7 +19,7 @@ Cada camada segue um ciclo de fixação antes de partir para código de produç�
 | **Camada 0** | **Arquitetura em Dois Planos** (Hot Path vs. Plano Assíncrono) | [README.md](./lessons/camada-0-arquitetura-voice-whatsapp/README.md) | [lesson.html](./lessons/camada-0-arquitetura-voice-whatsapp/lesson.html) | [video.html](./lessons/camada-0-arquitetura-voice-whatsapp/video.html) | [quiz](./quizzes/camada-0-arquitetura-voice-whatsapp.md) |
 | **Camada 1** | **O "Cano" do WhatsApp** (WhatsApp Business Calling API, WebRTC/Opus vs. SIP, SDP/ICE) | [README.md](./lessons/camada-1-cano-whatsapp/README.md) | [lesson.html](./lessons/camada-1-cano-whatsapp/lesson.html) | [video.html](./lessons/camada-1-cano-whatsapp/video.html) | Em breve |
 | **Camada 2** | **Pipeline de Voz** (Cascata `STT -> LLM -> TTS` vs. Speech-to-Speech nativo) | [README.md](./lessons/camada-2-pipeline-voz/README.md) | [lesson.html](./lessons/camada-2-pipeline-voz/lesson.html) | [video.html](./lessons/camada-2-pipeline-voz/video.html) | Em breve |
-| **Camada 3** | **Turn-taking, VAD e Barge-in** (End-of-Utterance e cancelamento de buffer) | - | - | - | - |
+| **Camada 3** | **Turn-taking, VAD e Barge-in** (End-of-Utterance e cancelamento de buffer) | [README.md](./lessons/camada-3-turn-taking-vad-barge-in/README.md) | [lesson.html](./lessons/camada-3-turn-taking-vad-barge-in/lesson.html) | [video.html](./lessons/camada-3-turn-taking-vad-barge-in/video.html) | Em breve |
 | **Camada 4** | **Latência e Tool Calling sem Silêncio Morto** (orçamento `< 800 ms` e subagentes) | - | - | - | - |
 | **Camada 5** | **Memória, Contexto e Thread Unificada** (Markdown + Git vs. RAG vetorial, compactação) | - | - | - | - |
 | **Camada 6** | **Economia por Minuto, Segurança e Governança** (Unit economics e human-in-the-loop) | - | - | - | - |
@@ -33,7 +33,8 @@ Cada camada segue um ciclo de fixação antes de partir para código de produç�
 ├── lessons/
 │   ├── camada-0-arquitetura-voice-whatsapp/
 │   ├── camada-1-cano-whatsapp/
-│   └── camada-2-pipeline-voz/
+│   ├── camada-2-pipeline-voz/
+│   └── camada-3-turn-taking-vad-barge-in/
 │       ├── README.md       # Guia didático completo em Markdown (leitura direta no GitHub)
 │       ├── lesson.html     # Aula visual interativa
 │       ├── video.html      # Página de teatro (capítulos, conceitos e quiz)
