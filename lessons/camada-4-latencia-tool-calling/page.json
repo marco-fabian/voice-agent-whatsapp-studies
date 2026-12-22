@@ -1,0 +1,51 @@
+{
+  "resumo": "Manter um agente de voz abaixo de 800 ms exige controlar 7 fatias no Hot Path (~625 ms P50 com Prompt Caching e Geracao Preemptiva) e eliminar o silencio percebido de APIs externas lentas com Fillers via say(), BackgroundAudioPlayer e Async Tools com AbortSignal.",
+  "chapters": [
+    {"at": "depende do banco", "label": "Cenario: Boleto 149 + Pix"},
+    {"at": "sem engenharia", "label": "Sem otimizacao: 5,9 s"},
+    {"at": "dois relógios", "label": "Orcamento de 7 fatias (< 800 ms)"},
+    {"at": "quatro técnicas", "label": "Cache, Preemptive e Fillers"},
+    {"at": "sinal de cancelamento", "label": "Async Tools e AbortSignal"}
+  ],
+  "concepts": [
+    {"at": "quatro vírgula sete", "term": "Tool Call Bloqueante", "def": "Esperar a API bancaria de forma sincrona empilha quase 6 segundos de silencio morto."},
+    {"at": "sete fatias", "term": "Orcamento < 800 ms (7 Fatias)", "def": "Rede, EOU, STT, KV Cache, LLM TTFT, TTS TTFB e Jitter somam ~625 ms P50."},
+    {"at": "KV Cache", "term": "Prompt Caching (KV Cache)", "def": "Reusa o prefixo estatico no topo do prompt; nunca coloque relogio dinamico na linha 1."},
+    {"at": "Geração Preemptiva", "term": "Geracao Preemptiva", "def": "Inicia o LLM enquanto o EOU fecha os ultimos ~200 ms, descartando se voce continuar falando."},
+    {"at": "efeito colateral", "term": "Trava de Efeito Colateral", "def": "Nunca dispare acoes irreversiveis (como enviar Pix) de forma especulativa antes do turno fechar."},
+    {"at": "Fillers contextuais", "term": "Fillers e BackgroundAudio", "def": "ctx.with_filler() fala via say() pulando o LLM e o audio discreto mantem a linha viva."},
+    {"at": "AbortSignal", "term": "Async Tools + AbortSignal", "def": "Consultas rodam em paralelo fora da voz e sao canceladas limpo se voce desistir ou desligar."}
+  ],
+  "quiz": [
+    {
+      "q": "Um dev colocou a hora atual com segundos na primeira linha de um system prompt de 4k tokens e o TTFT continuou lento mesmo com Prompt Caching ligado. Por que?",
+      "opts": [
+        "O valor mutavel na linha 1 quebra o prefixo estatico e invalida 100% do KV Cache a cada turno.",
+        "Prompt Caching so funciona com Speech-to-Speech, nunca com cascata.",
+        "O jitter buffer nao aceita prompts acima de 2k tokens."
+      ],
+      "ok": 0,
+      "why": "Prompt Caching exige prefixo identico byte a byte; coloque tudo que e estatico no topo e dados dinamicos no fim."
+    },
+    {
+      "q": "Por que nunca se deve executar uma tool como transferir_pix() durante a geracao preemptiva antes de o turno fechar 100%?",
+      "opts": [
+        "Porque o TTS nao sintetiza numeros de Pix em streaming.",
+        "Porque o rascunho especulativo pode ser descartado se o usuario corrigir a frase, mas o efeito colateral nao se desfaz.",
+        "Porque a Meta bloqueia chamadas de API nos primeiros 20 segundos."
+      ],
+      "ok": 1,
+      "why": "Geracao preemptiva e especulativa; acoes irreversiveis exigem confirmacao definitiva do turno."
+    },
+    {
+      "q": "O time usou fillers e tools assincronas, mas esqueceu de propagar cancelamento (AbortSignal). Qual bug surge em producao?",
+      "opts": [
+        "O audio cai automaticamente para 8 kHz.",
+        "O Silero VAD para de detectar voz humana.",
+        "Tarefas continuam rodando apos o usuario desistir ou desligar, gerando custo extra e resultados orfaos atrasados."
+      ],
+      "ok": 2,
+      "why": "Sem AbortSignal, workers lentos desperdicam cota de API e injetam respostas atrasadas numa conversa que ja mudou de assunto."
+    }
+  ]
+}

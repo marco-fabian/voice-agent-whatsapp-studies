@@ -1,0 +1,135 @@
+{
+ "title": "Latência e Tool Calling",
+ "sub": "Orçamento abaixo de 800 ms, fillers e delegação assíncrona",
+ "lang": "pt",
+ "lines": [
+  {
+   "id": "a1",
+   "who": "narr",
+   "text": "Imagine você ligando pelo WhatsApp pro seu assistente com um pedido que depende do banco."
+  },
+  {
+   "id": "a2",
+   "who": "narr",
+   "text": "Você pergunta: confirma se o boleto de cento e quarenta e nove reais já foi pago e vê se caiu o Pix do João."
+  },
+  {
+   "id": "a3",
+   "who": "narr",
+   "text": "Mesmo com streaming e detector de turno, duas armadilhas fazem a ligação voltar a travar.",
+   "concept": true
+  },
+  {
+   "id": "b1",
+   "who": "narr",
+   "text": "Veja o relógio sem engenharia de orçamento."
+  },
+  {
+   "id": "b2",
+   "who": "narr",
+   "text": "Primeiro: esperar o detector de turno fechar cem por cento antes de chamar o modelo custa trezentos e cinquenta milissegundos."
+  },
+  {
+   "id": "b3",
+   "who": "narr",
+   "text": "Segundo: sem prompt caching, o modelo reprocessa quatro mil tokens de instruções do zero, gastando mais quinhentos e cinquenta milissegundos."
+  },
+  {
+   "id": "b4",
+   "who": "narr",
+   "text": "Somando rede, transcrição, voz e buffer, até um turno simples já bate um vírgula dois segundos.",
+   "concept": true
+  },
+  {
+   "id": "b5",
+   "who": "narr",
+   "text": "E quando o modelo chama a API do banco de forma bloqueante, somam mais quatro vírgula sete segundos. Quase seis segundos de silêncio morto.",
+   "concept": true
+  },
+  {
+   "id": "c1",
+   "who": "narr",
+   "text": "Por que isso acontece? Porque existem dois relógios separados."
+  },
+  {
+   "id": "c2",
+   "who": "narr",
+   "text": "No Hot Path, você precisa caber em um orçamento rígido de sete fatias abaixo de oitocentos milissegundos."
+  },
+  {
+   "id": "c3",
+   "who": "narr",
+   "text": "Rede cinquenta, turno cento e oitenta, transcrição quarenta, cache vinte e cinco, primeiro token cento e noventa, voz oitenta e cinco e buffer cinquenta e cinco. Total: seiscentos e vinte e cinco milissegundos.",
+   "concept": true
+  },
+  {
+   "id": "c4",
+   "who": "narr",
+   "text": "Mas nenhuma placa de vídeo faz a API do seu banco responder em duzentos milissegundos. Pra isso, você separa latência real de latência percebida."
+  },
+  {
+   "id": "d1",
+   "who": "narr",
+   "text": "Na prática, quatro técnicas fecham essa conta."
+  },
+  {
+   "id": "d2",
+   "who": "narr",
+   "text": "Primeira: Prompt Caching. Mantém o prefixo estático de instruções e ferramentas no KV Cache, derrubando tempo e custo. Regra de ouro: nunca coloque relógio dinâmico na primeira linha do prompt, senão você invalida o cache."
+  },
+  {
+   "id": "d3",
+   "who": "narr",
+   "text": "Segunda: Geração Preemptiva. O modelo já começa a gerar o rascunho enquanto o detector de turno fecha os últimos duzentos milissegundos. Se você continuar falando, ele descarta na hora.",
+   "concept": true
+  },
+  {
+   "id": "d4",
+   "who": "narr",
+   "text": "Só um limite crítico: nunca execute uma ferramenta com efeito colateral, como enviar um Pix, de forma especulativa antes do turno fechar."
+  },
+  {
+   "id": "e1",
+   "who": "narr",
+   "text": "Terceira: Fillers contextuais e áudio de fundo. Quando a consulta do banco começa, o sistema dispara um filler direto pela voz, pulando o modelo: deixa eu abrir seu extrato aqui."
+  },
+  {
+   "id": "e2",
+   "who": "narr",
+   "text": "Um som discreto de fundo mantém a linha viva enquanto a busca roda, eliminando a sensação de ligação caída.",
+   "concept": true
+  },
+  {
+   "id": "f1",
+   "who": "narr",
+   "text": "Quarta: ferramentas assíncronas com subagentes e sinal de cancelamento."
+  },
+  {
+   "id": "f2",
+   "who": "narr",
+   "text": "Repetindo o pedido do boleto de cento e quarenta e nove e do Pix do João: em seiscentos e vinte e cinco milissegundos você já ouve a confirmação."
+  },
+  {
+   "id": "f3",
+   "who": "narr",
+   "text": "As duas consultas rodam em paralelo fora do caminho da voz, com um AbortSignal pra cancelar limpo se você desistir ou desligar."
+  },
+  {
+   "id": "f4",
+   "who": "narr",
+   "text": "Quatro segundos depois, o resultado volta como evento, o assistente confirma na voz e envia o comprovante no chat.",
+   "concept": true
+  },
+  {
+   "id": "g0",
+   "who": "narr",
+   "text": "Numa frase:"
+  },
+  {
+   "id": "g1",
+   "who": "narr",
+   "text": "esprema o Hot Path abaixo de oitocentos milissegundos e nunca deixe uma ferramenta lenta prender o microfone.",
+   "concept": true
+  }
+ ]
+}

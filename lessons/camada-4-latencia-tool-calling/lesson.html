@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Camada 4: Latencia e Tool Calling sem Silencio Morto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --subtle: #F5F7F9;
+      --ink-strong: #1B2632;
+      --ink: #263444;
+      --ink-muted: #4A5D72;
+      --ink-subtle: #677A8E;
+      --line: #E3E8ED;
+      --line-strong: #CBD3DB;
+      --sand-bg: #FCFAF7;
+      --sand-border: #E6D5C1;
+      --sand-ink: #5B4630;
+      --sand-arrow: #C9A96E;
+      --terms-ink: #5A4BD1;
+      --terms-bg: #ECEAFB;
+      --right-ink: #2F8A5B;
+      --right-bg: #E3F3EA;
+      --wrong-ink: #B83A31;
+      --wrong-bg: #FBE6E3;
+      --focus: #3767A8;
+      --blue: #3767A8;
+      --amber: #B87A12;
+      --purple: #5A4BD1;
+      --green: #2F8A5B;
+      --teal: #0E7C86;
+      --sand: #8A6A3F;
+      --code-bg: #0F161E;
+      --code-ink: #D9DFE5;
+      --radius: 4px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 40px 16px 72px; }
+    header { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    h1 { margin: 0 0 10px; font-size: clamp(24px, 3.4vw, 30px); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; text-wrap: balance; color: var(--ink-strong); }
+    .promise { margin: 0; font-size: 17px; color: var(--ink-muted); }
+    h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; color: var(--ink-strong); }
+    section { margin-top: 36px; }
+
+    .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .sec-icon { width: 26px; height: 26px; border-radius: var(--radius); display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); }
+    .sec-icon svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sec-label { font-family: 'Oxanium', 'Onest', sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--c); }
+
+    p { margin: 0 0 14px; }
+    p:last-child { margin-bottom: 0; }
+    code { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 0.88em; background: var(--subtle); border: 1px solid var(--line); border-radius: var(--radius); padding: 1px 5px; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+    pre { margin: 16px 0; padding: 14px 16px; background: var(--code-bg); color: var(--code-ink); border-radius: var(--radius); overflow-x: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.55; font-variant-numeric: tabular-nums; }
+    pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+
+    figure { margin: 20px 0; padding: 16px; background: var(--subtle); border: 1px solid var(--line); border-radius: var(--radius); }
+    figure svg { display: block; width: 100%; height: auto; }
+
+    .key-idea { margin: 24px 0; padding: 18px 20px; background: var(--sand-bg); border: 1px solid var(--sand-border); border-radius: var(--radius); color: var(--ink-strong); }
+    .key-idea .sec-head { margin-bottom: 8px; }
+    .key-idea .sec-label { color: var(--sand-ink); }
+    .key-idea .sec-icon { background: color-mix(in srgb, var(--sand) 14%, transparent); color: var(--sand-ink); }
+
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14.5px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: var(--subtle); color: var(--ink-strong); font-weight: 600; font-size: 13px; }
+    tr:last-child td { border-bottom: 0; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+    .card { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+    .card-title { font-weight: 600; color: var(--ink-strong); margin-bottom: 6px; font-size: 15px; }
+
+    .terms { border: 1px solid var(--line); border-radius: var(--radius); }
+    .term-row { padding: 12px 14px; border-top: 1px solid var(--line); font-size: 15px; }
+    .term-row:first-child { border-top: 0; }
+    .term-tag { display: inline-block; font-weight: 600; color: var(--terms-ink); background: var(--terms-bg); padding: 1px 7px; border-radius: var(--radius); margin-right: 6px; font-size: 13.5px; }
+    .avoid { display: block; margin-top: 4px; font-size: 13.5px; color: var(--ink-subtle); }
+
+    .quiz-item { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    .quiz-q { font-weight: 600; color: var(--ink-strong); margin-bottom: 10px; }
+    .opt { display: block; width: 100%; text-align: left; margin: 7px 0; padding: 10px 12px; font-family: inherit; font-size: 14.5px; font-weight: 500; color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; }
+    .opt:hover { background: var(--subtle); }
+    .opt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .opt.right { background: var(--right-bg); border-color: var(--right-ink); color: var(--ink-strong); }
+    .opt.wrong { background: var(--wrong-bg); border-color: var(--wrong-ink); color: var(--ink-strong); }
+    .fb { margin-top: 8px; font-size: 14px; color: var(--ink-muted); display: none; }
+    .fb.show { display: block; }
+
+    .sources { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: var(--radius); }
+    .sources li { padding: 12px 14px; border-top: 1px solid var(--line); font-size: 14.5px; }
+    .sources li:first-child { border-top: 0; }
+    .sources a { color: var(--blue); font-weight: 500; text-decoration: none; }
+    .sources a:hover { text-decoration: underline; }
+    .next-badge { display: inline-block; margin-left: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; color: var(--teal); background: color-mix(in srgb, var(--teal) 12%, transparent); padding: 1px 6px; border-radius: var(--radius); }
+
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media print {
+      .fb { display: block !important; }
+      .opt[data-ok="1"] { background: var(--right-bg); border-color: var(--right-ink); }
+    }
+  .vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Camada 4: Latencia e Tool Calling sem Silencio Morto</h1>
+      <p class="promise">Como dividir o orcamento de &lt; 800 ms fatia por fatia (Prompt Caching + Geracao Preemptiva) e rodar tools externas de 4 a 20 s sem congelar a ligacao.</p>
+    </header>
+<a class="vid" href="video.html"><img src="poster.jpg" alt=""><span>▶ Video</span></a>
+
+
+    <!-- MAPA -->
+    <figure aria-label="Mapa do orcamento de 800 ms e execucao assincrona de tools">
+      <svg viewBox="0 0 720 218" xmlns="http://www.w3.org/2000/svg" font-family="Onest, sans-serif">
+        <defs>
+          <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#3767A8"/></marker>
+          <marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#C9A96E"/></marker>
+          <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#2F8A5B"/></marker>
+        </defs>
+
+        <!-- Hot Path Topo -->
+        <rect x="14" y="20" width="136" height="62" rx="4" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.3"/>
+        <text x="82" y="47" text-anchor="middle" font-size="12" font-weight="600" fill="#1B2632">Rede + EOU + STT</text>
+        <text x="82" y="65" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#3767A8">~270 ms</text>
+
+        <rect x="190" y="20" width="168" height="62" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.4"/>
+        <text x="274" y="47" text-anchor="middle" font-size="12" font-weight="600" fill="#5B4630">Cache + Preemptive LLM</text>
+        <text x="274" y="65" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#8A6A3F">~215 ms</text>
+
+        <rect x="398" y="20" width="142" height="62" rx="4" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.3"/>
+        <text x="469" y="47" text-anchor="middle" font-size="12" font-weight="600" fill="#1B2632">TTS + Jitter</text>
+        <text x="469" y="65" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#3767A8">~140 ms</text>
+
+        <rect x="576" y="20" width="130" height="62" rx="4" fill="#E3F3EA" stroke="#2F8A5B" stroke-width="1.4"/>
+        <text x="641" y="47" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2F8A5B">Filler say()</text>
+        <text x="641" y="65" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#2F8A5B">1o som: 625 ms</text>
+
+        <!-- Subagente Assincrono (baixo) -->
+        <rect x="190" y="138" width="350" height="62" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-width="1.4"/>
+        <text x="365" y="164" text-anchor="middle" font-size="13" font-weight="600" fill="#1B2632">Async Tool / Subagente (API Banco · 4,2 s)</text>
+        <text x="365" y="183" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#4A5D72">ctx.update() + AbortSignal · nao trava a voz</text>
+
+        <!-- Setas -->
+        <line x1="150" y1="51" x2="186" y2="51" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+        <line x1="358" y1="51" x2="394" y2="51" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+        <line x1="540" y1="51" x2="572" y2="51" stroke="#2F8A5B" stroke-width="1.8" marker-end="url(#ag)"/>
+
+        <line x1="250" y1="82" x2="250" y2="134" stroke="#3767A8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ab)"/>
+        <text x="206" y="114" text-anchor="middle" font-size="10.5" fill="#3767A8">Despacho</text>
+
+        <line x1="470" y1="138" x2="470" y2="86" stroke="#C9A96E" stroke-width="1.8" marker-end="url(#as)"/>
+        <text x="526" y="114" text-anchor="middle" font-size="10.5" fill="#5B4630">Evento pronto</text>
+      </svg>
+    </figure>
+
+    <!-- 1. CENARIO -->
+    <section>
+      <div class="sec-head" style="--c: var(--blue)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <span class="sec-label">1 · Cenario real</span>
+      </div>
+      <h2>Consultando boleto e Pix na ligacao</h2>
+      <p>Voce liga para o seu assistente no WhatsApp e pede: <em>"Confirma se o boleto da internet de 149 reais ja foi pago e ve se caiu o Pix do Joao!"</em></p>
+      <p>Aqui a resposta exige chamar uma API bancaria que leva <code>4,2 segundos</code>. Sem disciplina de orcamento e execucao assincrona, a chamada trava completamente.</p>
+    </section>
+
+    <!-- 2. O QUE QUEBRA -->
+    <section>
+      <div class="sec-head" style="--c: var(--amber)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <span class="sec-label">2 · O que quebra</span>
+      </div>
+      <h2>1,2 s no turno simples e 5,9 s de silencio morto na tool</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Gargalo</th>
+            <th>O que acontece sem otimizacao</th>
+            <th>Custo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>EOU -> LLM sequencial</strong></td>
+            <td>Espera 100% do endpointing antes de chamar o LLM</td>
+            <td class="mono">+350 ms</td>
+          </tr>
+          <tr>
+            <td><strong>Sem Prompt Caching</strong></td>
+            <td>Reprocessa 4.000 tokens de instrucoes e tools em todo turno</td>
+            <td class="mono">+550 ms</td>
+          </tr>
+          <tr>
+            <td><strong>Rede + STT + TTS + Jitter</strong></td>
+            <td>Overhead de transporte e reproducao</td>
+            <td class="mono">+300 ms</td>
+          </tr>
+          <tr>
+            <td><strong>Tool bloqueante (Banco)</strong></td>
+            <td>Voz congela esperando API (<code>4,2 s</code>) + 2o round-trip do LLM</td>
+            <td class="mono"><strong>+4.700 ms</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 3. POR QUE QUEBRA -->
+    <section>
+      <div class="sec-head" style="--c: var(--purple)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
+        <span class="sec-label">3 · Por que quebra</span>
+      </div>
+      <h2>Orcamento de 7 fatias vs. o relogio da API externa</h2>
+      <p>Mesmo otimizando cada fatia do Hot Path para caber em <code>~625 ms</code> P50, nenhuma GPU faz a API de um banco responder em 200 ms. Voce precisa atacar os dois lados:</p>
+
+      <figure aria-label="Distribuicao das 7 fatias do orcamento de 625 ms abaixo do teto de 800 ms">
+        <svg viewBox="0 0 720 132" xmlns="http://www.w3.org/2000/svg" font-family="Onest, sans-serif">
+          <text x="14" y="24" font-size="12" font-weight="600" fill="#1B2632">Orcamento P50 afinado: ~625 ms (folga de 175 ms antes do teto de 800 ms)</text>
+          <!-- Barras proporcionais (escala: 800ms = 680px -> 0.85px/ms) -->
+          <rect x="14" y="40" width="42" height="32" rx="3" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.2"/>
+          <text x="35" y="60" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#3767A8">50</text>
+          <text x="35" y="88" text-anchor="middle" font-size="9.5" fill="#4A5D72">Rede</text>
+
+          <rect x="58" y="40" width="153" height="32" rx="3" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.2"/>
+          <text x="134" y="60" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#3767A8">EOU 180 ms</text>
+          <text x="134" y="88" text-anchor="middle" font-size="9.5" fill="#4A5D72">Turn Detect</text>
+
+          <rect x="213" y="40" width="34" height="32" rx="3" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.2"/>
+          <text x="230" y="60" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#3767A8">40</text>
+          <text x="230" y="88" text-anchor="middle" font-size="9.5" fill="#4A5D72">STT</text>
+
+          <rect x="249" y="40" width="22" height="32" rx="3" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.2"/>
+          <text x="260" y="60" text-anchor="middle" font-size="8.5" font-family="JetBrains Mono, monospace" fill="#5B4630">25</text>
+          <text x="260" y="88" text-anchor="middle" font-size="9" fill="#5B4630">KV</text>
+
+          <rect x="273" y="40" width="161" height="32" rx="3" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.4"/>
+          <text x="353" y="60" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#5B4630">LLM TTFT 190 ms</text>
+          <text x="353" y="88" text-anchor="middle" font-size="9.5" fill="#5B4630">Cache + Preemptive</text>
+
+          <rect x="436" y="40" width="72" height="32" rx="3" fill="#E3F3EA" stroke="#2F8A5B" stroke-width="1.3"/>
+          <text x="472" y="60" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#2F8A5B">TTS 85</text>
+          <text x="472" y="88" text-anchor="middle" font-size="9.5" fill="#2F8A5B">TTFB</text>
+
+          <rect x="510" y="40" width="47" height="32" rx="3" fill="#E3F3EA" stroke="#2F8A5B" stroke-width="1.3"/>
+          <text x="533" y="60" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#2F8A5B">55</text>
+          <text x="533" y="88" text-anchor="middle" font-size="9.5" fill="#2F8A5B">Jitter</text>
+
+          <!-- Linha teto 800ms -->
+          <line x1="694" y1="30" x2="694" y2="112" stroke="#B83A31" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="688" y="114" text-anchor="end" font-size="11" font-weight="600" fill="#B83A31">Teto: 800 ms</text>
+          <text x="557" y="114" text-anchor="end" font-size="11" font-weight="600" fill="#2F8A5B">Total: ~625 ms</text>
+        </svg>
+      </figure>
+    </section>
+
+    <!-- 4. AS 4 TECNICAS -->
+    <section>
+      <div class="sec-head" style="--c: var(--sand)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <span class="sec-label">4 · As 4 tecnicas</span>
+      </div>
+      <h2>Caching, Preemptive, Fillers e Async Tools</h2>
+      <div class="key-idea">
+        <div class="sec-head">
+          <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></svg></div>
+          <span class="sec-label">Ideia central</span>
+        </div>
+        <p>Use <strong>Prompt Caching</strong> (prefixo estatico sem timestamps no topo) e <strong>Geracao Preemptiva</strong> para reduzir a latencia real do Hot Path para <code>~625 ms</code>; use <strong>Fillers (<code>ctx.with_filler</code>)</strong>, <strong><code>BackgroundAudioPlayer</code></strong> e <strong>Async Tools com <code>AbortSignal</code></strong> para zerar o silencio percebido durante APIs lentas.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">1. Prompt Caching (KV Cache)</div>
+          <p>Mantem instrucoes, perfil e tools estaticos em cache no topo do prompt. Um relogio dinamico na linha 1 invalida 100% do cache.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">2. Geracao Preemptiva</div>
+          <p>Inicia o LLM antes de o EOU confirmar 100% (economiza <code>150 a 250 ms</code>). Nunca dispare tools com efeito colateral especulativamente.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">3. Fillers + Background Audio</div>
+          <p><code>ctx.with_filler(...)</code> fala via <code>say()</code> pulando o LLM, e <code>BackgroundAudioPlayer</code> toca som discreto enquanto processa.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">4. Async Tools + AbortSignal</div>
+          <p>Roda consultas em paralelo fora do loop de voz, manda progresso por <code>ctx.update()</code> e cancela limpo se o usuario desistir.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. A SOLUCAO -->
+    <section>
+      <div class="sec-head" style="--c: var(--green)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <span class="sec-label">5 · Como resolve</span>
+      </div>
+      <h2>Tool assincrona com filler e consultas paralelas</h2>
+      <pre><code>@function_tool()
+async def consultar_extrato(self, ctx: RunContext, valor_boleto: float, remetente_pix: str) -> str:
+    async with ctx.with_filler("Deixa eu abrir seu extrato aqui, um segundo."):
+        boleto_ok, pix_ok = await asyncio.gather(
+            buscar_boleto(valor_boleto),
+            buscar_pix(remetente_pix),
+        )
+    await ctx.update("Consulta bancaria concluida.")
+    return f"Boleto R$ {valor_boleto}: {boleto_ok}. Pix de {remetente_pix}: {pix_ok}."</code></pre>
+      <p>Na chamada do boleto de 149 reais + Pix do Joao: voce ouve a confirmacao em <code>~625 ms</code>, as duas APIs rodam em paralelo no plano assincrono e, 4,2 segundos depois, o assistente confirma por voz e manda o comprovante no chat.</p>
+    </section>
+
+    <!-- GLOSSARIO -->
+    <section>
+      <div class="sec-head" style="--c: var(--purple)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <span class="sec-label">Termos</span>
+      </div>
+      <h2>Vocabulario essencial desta camada</h2>
+      <div class="terms">
+        <div class="term-row">
+          <span class="term-tag">Prompt Caching</span> Reuso do KV Cache para o prefixo estatico do prompt, derrubando TTFT e custo em turnos repetidos.
+          <span class="avoid">Evite: colocar hora/timestamp mutavel na primeira linha do system prompt.</span>
+        </div>
+        <div class="term-row">
+          <span class="term-tag">Preemptive Generation</span> Execucao especulativa do LLM sobreposta aos ultimos <code>150 a 250 ms</code> do End-of-Utterance.
+          <span class="avoid">Evite: disparar acoes irreversiveis (ex.: pagamento) de forma especulativa.</span>
+        </div>
+        <div class="term-row">
+          <span class="term-tag">ctx.with_filler()</span> Fala imediata via <code>say()</code> que mascara latencia de APIs externas sem esperar outro round-trip do LLM.
+          <span class="avoid">Evite: deixar silencio absoluto acima de 1 s esperando banco ou API.</span>
+        </div>
+        <div class="term-row">
+          <span class="term-tag">BackgroundAudioPlayer</span> Faixa secundaria de audio ambiente ou som discreto de processamento durante chamadas longas.
+          <span class="avoid">Evite: som alto que confunda o VAD ou incomode no ouvido.</span>
+        </div>
+        <div class="term-row">
+          <span class="term-tag">AbortSignal</span> Propagacao de cancelamento para interromper workers em voo se o usuario mudar de assunto ou desligar.
+          <span class="avoid">Evite: deixar tarefas orfas despejando respostas atrasadas na conversa.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECK -->
+    <section>
+      <div class="sec-head" style="--c: var(--teal)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <span class="sec-label">Check</span>
+      </div>
+      <h2>Aplique o que voce aprendeu</h2>
+
+      <div class="quiz-item" data-why="Prompt Caching depende de um prefixo identico; um relogio que muda a cada segundo na linha 1 invalida o KV Cache em todos os turnos.">
+        <div class="quiz-q">1. Um dev colocou a hora atual com segundos na primeira linha de um system prompt de 4k tokens e o TTFT continuou lento mesmo com Prompt Caching ligado. Por que?</div>
+        <button class="opt" data-ok="1">O valor mutavel na linha 1 quebra o prefixo estatico e invalida 100% do KV Cache a cada turno.</button>
+        <button class="opt" data-ok="0">Prompt Caching so funciona com Speech-to-Speech, nunca com cascata.</button>
+        <button class="opt" data-ok="0">O jitter buffer do WebRTC nao aceita prompts acima de 2k tokens.</button>
+        <div class="fb"></div>
+      </div>
+
+      <div class="quiz-item" data-why="Geracao preemptiva e especulativa e pode ser descartada se o usuario continuar falando; acoes irreversiveis so podem rodar apos confirmacao do turno.">
+        <div class="quiz-q">2. Por que nunca se deve executar uma tool como <code>transferir_pix()</code> durante a geracao preemptiva antes de o turno fechar 100%?</div>
+        <button class="opt" data-ok="0">Porque o TTS nao consegue sintetizar numeros de Pix em streaming.</button>
+        <button class="opt" data-ok="1">Porque o rascunho especulativo pode ser descartado se o usuario corrigir a frase no final, mas o efeito colateral nao se desfaz.</button>
+        <button class="opt" data-ok="0">Porque a Meta bloqueia qualquer chamada de API durante os primeiros 20 segundos.</button>
+        <div class="fb"></div>
+      </div>
+
+      <div class="quiz-item" data-why="Sem AbortSignal, uma tarefa lenta continua gastando recursos e pode injetar um resultado orfao numa conversa que ja mudou de assunto ou foi encerrada.">
+        <div class="quiz-q">3. O time usou fillers e tools assincronas, mas esqueceu de propagar cancelamento (<code>AbortSignal</code>). Qual bug surge em producao?</div>
+        <button class="opt" data-ok="0">O audio da ligacao cai para 8 kHz automaticamente.</button>
+        <button class="opt" data-ok="0">O Silero VAD para de detectar voz humana.</button>
+        <button class="opt" data-ok="1">Tarefas continuam rodando apos o usuario desistir ou desligar, gerando custo extra e resultados orfaos atrasados.</button>
+        <div class="fb"></div>
+      </div>
+    </section>
+
+    <!-- FONTES -->
+    <section>
+      <div class="sec-head" style="--c: var(--blue)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+        <span class="sec-label">Fontes primarias</span>
+      </div>
+      <h2>Onde aprofundar</h2>
+      <ul class="sources">
+        <li><a href="https://docs.livekit.io/agents/" target="_blank" rel="noopener">LiveKit Agents Docs: Async Tools, Fillers, Preemptive Generation e BackgroundAudioPlayer</a><span class="next-badge">Proxima leitura</span><br>Documentacao oficial de <code>ctx.with_filler</code>, <code>ctx.update</code>, <code>preemptive_generation</code> e metricas de latencia.</li>
+        <li><a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching" target="_blank" rel="noopener">Anthropic Prompt Caching Guide</a><br>Como estruturar prefixos estaticos no KV Cache para reduzir TTFT e custo em sessoes longas.</li>
+        <li><a href="https://docs.livekit.io/agents/ops/metrics/" target="_blank" rel="noopener">LiveKit Agents Metrics &amp; OpenTelemetry</a><br>Medicao de <code>EOU + TTFT + TTFB</code> por turno em producao.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.quiz-item').forEach((item) => {
+      const fb = item.querySelector('.fb');
+      const why = item.dataset.why;
+      item.querySelectorAll('.opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          item.querySelectorAll('.opt').forEach((b) => b.classList.remove('right', 'wrong'));
+          const ok = btn.dataset.ok === '1';
+          btn.classList.add(ok ? 'right' : 'wrong');
+          fb.textContent = (ok ? 'Correto. ' : 'Nao exatamente. ') + why;
+          fb.classList.add('show');
+        });
+      });
+    });
+  </script>
+</body>
+</html>
