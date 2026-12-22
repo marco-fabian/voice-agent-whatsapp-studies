@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Camada 2: Pipeline de Voz (Cascata em Streaming vs. Speech-to-Speech)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --subtle: #F5F7F9;
+      --ink-strong: #1B2632;
+      --ink: #263444;
+      --ink-muted: #4A5D72;
+      --ink-subtle: #677A8E;
+      --line: #E3E8ED;
+      --line-strong: #CBD3DB;
+      --sand-bg: #FCFAF7;
+      --sand-border: #E6D5C1;
+      --sand-ink: #5B4630;
+      --sand-arrow: #C9A96E;
+      --terms-ink: #5A4BD1;
+      --terms-bg: #ECEAFB;
+      --right-ink: #2F8A5B;
+      --right-bg: #E3F3EA;
+      --wrong-ink: #B83A31;
+      --wrong-bg: #FBE6E3;
+      --focus: #3767A8;
+      --blue: #3767A8;
+      --amber: #B87A12;
+      --purple: #5A4BD1;
+      --green: #2F8A5B;
+      --teal: #0E7C86;
+      --sand: #8A6A3F;
+      --code-bg: #0F161E;
+      --code-ink: #D9DFE5;
+      --radius: 4px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 16px 72px;
+    }
+
+    header {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3.4vw, 30px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+      color: var(--ink-strong);
+    }
+
+    .promise {
+      margin: 0;
+      font-size: 17px;
+      color: var(--ink-muted);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+      color: var(--ink-strong);
+    }
+
+    section {
+      margin-top: 36px;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sec-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius);
+      display: grid;
+      place-items: center;
+      flex: none;
+      background: color-mix(in srgb, var(--c) 12%, transparent);
+      color: var(--c);
+    }
+
+    .sec-icon svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .sec-label {
+      font-family: 'Oxanium', 'Onest', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--c);
+    }
+
+    p { margin: 0 0 14px; }
+    p:last-child { margin-bottom: 0; }
+
+    code {
+      font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1px 5px;
+      color: var(--ink-strong);
+      font-variant-numeric: tabular-nums;
+    }
+
+    figure {
+      margin: 20px 0;
+      padding: 16px;
+      background: var(--subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    figure svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .key-idea {
+      margin: 24px 0;
+      padding: 18px 20px;
+      background: var(--sand-bg);
+      border: 1px solid var(--sand-border);
+      border-radius: var(--radius);
+      color: var(--ink-strong);
+    }
+
+    .key-idea .sec-head { margin-bottom: 8px; }
+    .key-idea .sec-label { color: var(--sand-ink); }
+    .key-idea .sec-icon {
+      background: color-mix(in srgb, var(--sand) 14%, transparent);
+      color: var(--sand-ink);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14.5px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--subtle);
+      color: var(--ink-strong);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 13.5px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .card {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    .card-title {
+      font-weight: 600;
+      color: var(--ink-strong);
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .card-blue {
+      border-color: color-mix(in srgb, var(--blue) 35%, var(--line));
+      background: color-mix(in srgb, var(--blue) 4%, var(--bg));
+    }
+
+    .card-sand {
+      border-color: var(--sand-border);
+      background: var(--sand-bg);
+    }
+
+    .terms {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .term-row {
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+      font-size: 15px;
+    }
+
+    .term-row:first-child { border-top: 0; }
+
+    .term-tag {
+      display: inline-block;
+      font-weight: 600;
+      color: var(--terms-ink);
+      background: var(--terms-bg);
+      padding: 1px 7px;
+      border-radius: var(--radius);
+      margin-right: 6px;
+      font-size: 13.5px;
+    }
+
+    .avoid {
+      display: block;
+      margin-top: 4px;
+      font-size: 13.5px;
+      color: var(--ink-subtle);
+    }
+
+    .quiz-item {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-q {
+      font-weight: 600;
+      color: var(--ink-strong);
+      margin-bottom: 10px;
+    }
+
+    .opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 7px 0;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .opt:hover { background: var(--subtle); }
+    .opt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .opt.right { background: var(--right-bg); border-color: var(--right-ink); color: var(--ink-strong); }
+    .opt.wrong { background: var(--wrong-bg); border-color: var(--wrong-ink); color: var(--ink-strong); }
+
+    .fb {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--ink-muted);
+      display: none;
+    }
+
+    .fb.show { display: block; }
+
+    .sources {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .sources li {
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+      font-size: 14.5px;
+    }
+
+    .sources li:first-child { border-top: 0; }
+    .sources a { color: var(--blue); font-weight: 500; text-decoration: none; }
+    .sources a:hover { text-decoration: underline; }
+
+    .next-badge {
+      display: inline-block;
+      margin-left: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--teal);
+      background: color-mix(in srgb, var(--teal) 12%, transparent);
+      padding: 1px 6px;
+      border-radius: var(--radius);
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .fb { display: block !important; }
+      .opt[data-ok="1"] { background: var(--right-bg); border-color: var(--right-ink); }
+    }
+  .vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Camada 2: Pipeline de Voz</h1>
+      <p class="promise">Cascata em streaming (STT -> LLM -> TTS) vs. Speech-to-Speech nativo: como descer de 3,6 s para menos de 1 s e escolher entre controle modular e naturalidade nativa.</p>
+    </header>
+<a class="vid" href="video.html"><img src="poster.jpg" alt=""><span>▶ Video</span></a>
+
+
+    <!-- MAPA -->
+    <figure aria-label="Mapa comparando Cascata em Streaming e Speech-to-Speech Nativo">
+      <svg viewBox="0 0 720 220" xmlns="http://www.w3.org/2000/svg" font-family="Onest, sans-serif">
+        <defs>
+          <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#3767A8"/>
+          </marker>
+          <marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#C9A96E"/>
+          </marker>
+        </defs>
+
+        <!-- Entrada Audio -->
+        <rect x="14" y="76" width="112" height="68" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-width="1.3"/>
+        <text x="70" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1B2632">Audio Opus</text>
+        <text x="70" y="124" text-anchor="middle" font-size="11" fill="#4A5D72">WhatsApp</text>
+
+        <!-- Caminho A: Cascata -->
+        <rect x="172" y="20" width="118" height="58" rx="4" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.3"/>
+        <text x="231" y="45" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1B2632">STT Stream</text>
+        <text x="231" y="63" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono, monospace" fill="#3767A8">~250 ms</text>
+
+        <rect x="322" y="20" width="118" height="58" rx="4" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.3"/>
+        <text x="381" y="45" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1B2632">LLM Stream</text>
+        <text x="381" y="63" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono, monospace" fill="#3767A8">TTFT ~280 ms</text>
+
+        <rect x="472" y="20" width="118" height="58" rx="4" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.3"/>
+        <text x="531" y="45" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1B2632">TTS Stream</text>
+        <text x="531" y="63" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono, monospace" fill="#3767A8">TTFB ~80 ms</text>
+
+        <!-- Caminho B: S2S -->
+        <rect x="172" y="132" width="418" height="66" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+        <text x="381" y="160" text-anchor="middle" font-size="13.5" font-weight="600" fill="#5B4630">Modelo Speech-to-Speech Nativo (Realtime)</text>
+        <text x="381" y="180" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace" fill="#8A6A3F">Audio -> Audio · ~250 a 400 ms · Prosodia nativa</text>
+
+        <!-- Saida Voz -->
+        <rect x="620" y="76" width="88" height="68" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-width="1.3"/>
+        <text x="664" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1B2632">Voz IA</text>
+        <text x="664" y="124" text-anchor="middle" font-size="10.5" fill="#4A5D72">No ouvido</text>
+
+        <!-- Setas -->
+        <path d="M 126 98 L 168 50" fill="none" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+        <line x1="290" y1="49" x2="318" y2="49" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+        <line x1="440" y1="49" x2="468" y2="49" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+        <path d="M 590 50 L 618 96" fill="none" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+
+        <path d="M 126 122 L 168 164" fill="none" stroke="#C9A96E" stroke-width="1.8" marker-end="url(#as)"/>
+        <path d="M 590 164 L 618 124" fill="none" stroke="#C9A96E" stroke-width="1.8" marker-end="url(#as)"/>
+      </svg>
+    </figure>
+
+    <!-- 1. CENARIO -->
+    <section>
+      <div class="sec-head" style="--c: var(--blue)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></div>
+        <span class="sec-label">1 · Cenario real</span>
+      </div>
+      <h2>Um pedido curto e apressado no meio da rua</h2>
+      <p>O tunel WebRTC da Camada 1 ja esta aberto e entrega sua voz limpa em Opus 48 kHz ao servidor. Voce fala com pressa: <em>"Me lembra de transferir 450 reais pro Pedro antes das tres!"</em></p>
+      <p>Aqui nao existe nenhuma consulta lenta de banco ou e-mail travando o turno. Ainda assim, a escolha do pipeline de voz decide se a resposta chega em <code>300 ms</code> ou em <code>3,6 segundos</code>.</p>
+    </section>
+
+    <!-- 2. O QUE QUEBRA -->
+    <section>
+      <div class="sec-head" style="--c: var(--amber)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <span class="sec-label">2 · O que quebra</span>
+      </div>
+      <h2>Cascata em batch empilha 3,6 segundos de silencio</h2>
+      <p>Na primeira versao sem streaming, cada modulo espera o anterior terminar por completo antes de comecar:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Etapa (Batch)</th>
+            <th>O que bloqueia</th>
+            <th>Duracao</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. STT em bloco</strong></td>
+            <td>Fecha o arquivo de audio e espera a frase inteira transcrita</td>
+            <td class="mono">+600 ms</td>
+          </tr>
+          <tr>
+            <td><strong>2. LLM sem stream</strong></td>
+            <td>Espera gerar toda a resposta completa antes de enviar ao TTS</td>
+            <td class="mono">+1.900 ms</td>
+          </tr>
+          <tr>
+            <td><strong>3. TTS em bloco</strong></td>
+            <td>Sintetiza o MP3 completo da resposta antes do primeiro som</td>
+            <td class="mono">+1.100 ms</td>
+          </tr>
+          <tr>
+            <td><strong>Total no ouvido</strong></td>
+            <td>Silencio morto acima de 2 s e tom de urgencia achatado em texto</td>
+            <td class="mono"><strong>3.600 ms</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 3. POR QUE QUEBRA -->
+    <section>
+      <div class="sec-head" style="--c: var(--purple)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
+        <span class="sec-label">3 · Por que quebra</span>
+      </div>
+      <h2>Esperar blocos soma totais; traduzir para texto perde prosodia</h2>
+      <p>Dois fenomenos se somam contra voce na cascata ingenua:</p>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">1. Soma de totais vs. partidas</div>
+          <p>Em batch voce paga <code>Total(STT) + Total(LLM) + Total(TTS)</code>. Em streaming os estagios se sobrepoem e voce paga apenas <code>Fim_de_Turno + TTFT + TTFB</code>.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">2. Gargalo de modalidade</div>
+          <p>Transformar audio em texto plano remove entonacao, pressa, riso e hesitacao (<strong>prosodia</strong>) e adiciona 3 saltos de rede e inferencia entre modelos distintos.</p>
+        </div>
+      </div>
+
+      <figure aria-label="Linha do tempo Batch 3600 ms vs Streaming 610 ms vs S2S 300 ms">
+        <svg viewBox="0 0 720 198" xmlns="http://www.w3.org/2000/svg" font-family="Onest, sans-serif">
+          <!-- Batch -->
+          <text x="14" y="28" font-size="12" font-weight="600" fill="#B83A31">Batch (3.600 ms)</text>
+          <rect x="165" y="13" width="84" height="22" rx="3" fill="#FBE6E3" stroke="#B83A31" stroke-width="1"/>
+          <text x="207" y="28" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono, monospace" fill="#B83A31">STT 600</text>
+          <rect x="251" y="13" width="266" height="22" rx="3" fill="#FBE6E3" stroke="#B83A31" stroke-width="1"/>
+          <text x="384" y="28" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono, monospace" fill="#B83A31">LLM completo 1.900 ms</text>
+          <rect x="519" y="13" width="154" height="22" rx="3" fill="#FBE6E3" stroke="#B83A31" stroke-width="1"/>
+          <text x="596" y="28" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono, monospace" fill="#B83A31">TTS 1.100</text>
+          <text x="694" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="#B83A31">3,6 s</text>
+
+          <!-- Streaming Cascade -->
+          <text x="14" y="90" font-size="12" font-weight="600" fill="#3767A8">Cascata Stream</text>
+          <rect x="165" y="75" width="38" height="22" rx="3" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.2"/>
+          <text x="184" y="90" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#3767A8">250</text>
+          <rect x="205" y="75" width="46" height="22" rx="3" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.2"/>
+          <text x="228" y="90" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#3767A8">280</text>
+          <rect x="253" y="75" width="24" height="22" rx="3" fill="#E3F3EA" stroke="#2F8A5B" stroke-width="1.2"/>
+          <text x="265" y="90" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#2F8A5B">80</text>
+          <rect x="279" y="75" width="180" height="22" rx="3" fill="#F5F7F9" stroke="#CBD3DB" stroke-width="1" stroke-dasharray="3 2"/>
+          <text x="369" y="90" text-anchor="middle" font-size="10.5" fill="#4A5D72">Resto da fala em paralelo</text>
+          <text x="279" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#2F8A5B">1o som em ~610 ms</text>
+
+          <!-- S2S -->
+          <text x="14" y="156" font-size="12" font-weight="600" fill="#5B4630">S2S Nativo</text>
+          <rect x="165" y="141" width="54" height="22" rx="3" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.4"/>
+          <text x="192" y="156" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#5B4630">~300</text>
+          <rect x="221" y="141" width="190" height="22" rx="3" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1" stroke-dasharray="3 2"/>
+          <text x="316" y="156" text-anchor="middle" font-size="10.5" fill="#5B4630">Audio direto com prosodia</text>
+          <text x="221" y="180" text-anchor="middle" font-size="11" font-weight="600" fill="#5B4630">1o som em ~300 ms</text>
+        </svg>
+      </figure>
+    </section>
+
+    <!-- 4. O NOME TECNICO -->
+    <section>
+      <div class="sec-head" style="--c: var(--sand)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+        <span class="sec-label">4 · O nome tecnico</span>
+      </div>
+      <h2>Cascata em Streaming vs. Speech-to-Speech Nativo (S2S)</h2>
+      <div class="key-idea">
+        <div class="sec-head">
+          <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></svg></div>
+          <span class="sec-label">Ideia central</span>
+        </div>
+        <p>A escolha do pipeline de voz nao e "qual e melhor", mas sim <strong>qual eixo voce prioriza</strong>: a <strong>Cascata em Streaming</strong> entrega controle modular, auditoria e <em>tool calling</em> maduro; o <strong>Speech-to-Speech Nativo</strong> entrega a menor latencia possivel e prosodia humana em troca de operar dentro de uma caixa-preta de fornecedor unico.</p>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Dimensao</th>
+            <th>Cascata em Streaming</th>
+            <th>Speech-to-Speech (S2S)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Latencia (1o som)</strong></td>
+            <td class="mono">~650 a 1.000 ms</td>
+            <td class="mono"><strong>~250 a 400 ms</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Prosodia / Emocao</strong></td>
+            <td>Perdida no texto plano; depende do TTS</td>
+            <td><strong>Nativa:</strong> entende pressa, ironia, riso</td>
+          </tr>
+          <tr>
+            <td><strong>Tool Calling / MCP</strong></td>
+            <td><strong>Maduro e previsivel</strong> (ReAct, auditoria)</td>
+            <td>Mais recente, menos auditavel em cadeias longas</td>
+          </tr>
+          <tr>
+            <td><strong>Fala exata (<code>say()</code>)</strong></td>
+            <td><strong>Sim</strong> (avisos literais e fillers)</td>
+            <td>Nao suportado nativamente</td>
+          </tr>
+          <tr>
+            <td><strong>Troca de fornecedor</strong></td>
+            <td><strong>Alta</strong> (Deepgram + LLM + Cartesia/ElevenLabs)</td>
+            <td>Baixa (lock-in em OpenAI Realtime ou Gemini Live)</td>
+          </tr>
+          <tr>
+            <td><strong>Custo por minuto</strong></td>
+            <td><strong>Menor e mais previsivel</strong></td>
+            <td>Mais alto (tokens de audio custam bem mais que texto)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 5. A SOLUCAO -->
+    <section>
+      <div class="sec-head" style="--c: var(--green)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <span class="sec-label">5 · Como resolve</span>
+      </div>
+      <h2>Aplicando no assistente pessoal (e o encaixe hibrido)</h2>
+      <p>Na mesma frase dos 450 reais pro Pedro, voce tem dois desenhos limpos para manter o Hot Path abaixo de <code>800 ms</code>:</p>
+      <div class="grid-2">
+        <div class="card card-blue">
+          <div class="card-title">Opcao 1: Cascata Afinada (Padrao Seguro)</div>
+          <p><strong>Deepgram Flux/Nova-3</strong> (<code>~250 ms</code>) + <strong>LLM rapido em stream</strong> (TTFT <code>~280 ms</code>) + <strong>Cartesia Sonic / ElevenLabs Flash</strong> (TTFB <code>~80 ms</code>). Primeiro som em <code>~610 ms</code>, controle total sobre tools, <code>say()</code> e clonagem de voz.</p>
+        </div>
+        <div class="card card-sand">
+          <div class="card-title">Opcao 2: Hibrido (S2S no Hot Path + Texto no Plano 2)</div>
+          <p><strong>OpenAI Realtime / Gemini Live</strong> segura a conversa em <code>~300 ms</code> com prosodia humana, mas despacha tools lentas e memoria Git para subagentes em texto no Plano Assincrono da Camada 0.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- GLOSSARIO -->
+    <section>
+      <div class="sec-head" style="--c: var(--purple)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <span class="sec-label">Termos</span>
+      </div>
+      <h2>Vocabulario essencial desta camada</h2>
+      <div class="terms">
+        <div class="term-row">
+          <span class="term-tag">Cascata em Streaming</span> Encadeamento <code>STT -> LLM -> TTS</code> em fluxo continuo por clausula/token, sem esperar cada etapa terminar inteira.
+          <span class="avoid">Evite: implementar cascata em batch (esperando arquivos fechados).</span>
+        </div>
+        <div class="term-row">
+          <span class="term-tag">Speech-to-Speech (S2S)</span> Modelo multimodal unico que converte audio bruto diretamente em audio de saida, preservando prosodia.
+          <span class="avoid">Evite: confundir com uma API que apenas esconde STT+LLM+TTS por tras.</span>
+        </div>
+        <div class="term-row">
+          <span class="term-tag">TTFT</span> <em>Time to First Token</em>: tempo ate o LLM gerar o primeiro token de resposta; maior parcela da latencia na cascata.
+          <span class="avoid">Evite: olhar apenas tokens/segundo totais e ignorar o tempo do primeiro token.</span>
+        </div>
+        <div class="term-row">
+          <span class="term-tag">TTFB (TTS)</span> <em>Time to First Byte</em>: tempo ate o motor de voz emitir o primeiro pacote de audio (<code>~40 a 100 ms</code> em Cartesia/ElevenLabs Flash).
+          <span class="avoid">Evite: medir sintese da frase inteira em vez do primeiro frame reproduzivel.</span>
+        </div>
+        <div class="term-row">
+          <span class="term-tag">Prosodia</span> Ritmo, entonacao, volume, pressa e emocao presentes no audio bruto que desaparecem na transcricao em texto plano.
+          <span class="avoid">Evite: esperar que o LLM detecte ironia vocal so lendo transcricao seca.</span>
+        </div>
+        <div class="term-row">
+          <span class="term-tag">say()</span> Injecao programatica de uma frase exata direto no TTS sem passar pela geracao livre do LLM.
+          <span class="avoid">Evite: contar com <code>say()</code> deterministico em modelos S2S puros.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECK -->
+    <section>
+      <div class="sec-head" style="--c: var(--teal)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <span class="sec-label">Check</span>
+      </div>
+      <h2>Aplique o que voce aprendeu</h2>
+
+      <div class="quiz-item" data-why="Esperar o LLM terminar todas as frases antes de chamar o TTS mantem a cascata em modo batch; o salto real vem do streaming por clausula entre LLM e TTS.">
+        <div class="quiz-q">1. Um time trocou para um STT 200 ms mais rapido, mas respostas de 3 frases ainda demoram 3,2 segundos para comecar a tocar. Qual e o gargalo principal?</div>
+        <button class="opt" data-ok="0">O codec Opus 48 kHz e pesado demais para voz.</button>
+        <button class="opt" data-ok="1">O pipeline continua em batch, esperando o LLM gerar a resposta inteira antes de enviar ao TTS.</button>
+        <button class="opt" data-ok="0">O servidor precisa de mais memoria RAM para guardar o historico.</button>
+        <div class="fb"></div>
+      </div>
+
+      <div class="quiz-item" data-why="A Cascata em Streaming permite say() literal, auditoria de texto antes da fala e tool calling maduro/previsivel para fluxos regulados.">
+        <div class="quiz-q">2. Um agente financeiro precisa ler um aviso legal palavra por palavra e executar 4 validacoes de API antes de confirmar uma operacao. Qual pipeline escolher?</div>
+        <button class="opt" data-ok="1">Cascata em Streaming (STT -> LLM -> TTS), pelo suporte a <code>say()</code>, auditoria em texto e tool calling previsivel.</button>
+        <button class="opt" data-ok="0">Speech-to-Speech puro, porque tem prosodia mais emotiva.</button>
+        <button class="opt" data-ok="0">Cascata em batch sem streaming, para garantir audio mais limpo.</button>
+        <div class="fb"></div>
+      </div>
+
+      <div class="quiz-item" data-why="Modelos S2S ingerem audio bruto diretamente sem converter em texto plano, preservando prosodia (tom, ritmo, pressa e hesitacao).">
+        <div class="quiz-q">3. Por que um modelo Speech-to-Speech nativo capta pressa ou frustracao mesmo quando as palavras transcritas parecem neutras?</div>
+        <button class="opt" data-ok="0">Porque ele usa um servidor TURN dedicado no WhatsApp.</button>
+        <button class="opt" data-ok="0">Porque ele sempre executa duas chamadas de LLM em paralelo.</button>
+        <button class="opt" data-ok="1">Porque processa audio bruto diretamente, preservando pistas de prosodia que a transcricao em texto descarta.</button>
+        <div class="fb"></div>
+      </div>
+    </section>
+
+    <!-- FONTES -->
+    <section>
+      <div class="sec-head" style="--c: var(--blue)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+        <span class="sec-label">Fontes primarias</span>
+      </div>
+      <h2>Onde aprofundar</h2>
+      <ul class="sources">
+        <li><a href="https://docs.livekit.io/agents/" target="_blank" rel="noopener">LiveKit Agents Documentation: Voice Pipelines vs. Realtime Models</a><span class="next-badge">Proxima leitura</span><br>Comparacao tecnica de latencia, streaming STT-LLM-TTS, Realtime/S2S, <code>say()</code> e tool calling.</li>
+        <li><a href="https://platform.openai.com/docs/guides/realtime" target="_blank" rel="noopener">OpenAI Platform: Realtime API Guide</a><br>Detalhes de modelos Speech-to-Speech (<code>gpt-realtime</code>), PCM 24 kHz, WebRTC vs. WebSocket, tokens de audio e function calling.</li>
+        <li><a href="https://developers.deepgram.com/docs/" target="_blank" rel="noopener">Deepgram Docs (Nova-3 / Flux) + Cartesia Sonic / ElevenLabs Flash</a><br>Arquitetura de STT e TTS em streaming de baixissima latencia (sub-100 ms TTFB).</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.quiz-item').forEach((item) => {
+      const fb = item.querySelector('.fb');
+      const why = item.dataset.why;
+      item.querySelectorAll('.opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          item.querySelectorAll('.opt').forEach((b) => b.classList.remove('right', 'wrong'));
+          const ok = btn.dataset.ok === '1';
+          btn.classList.add(ok ? 'right' : 'wrong');
+          fb.textContent = (ok ? 'Correto. ' : 'Nao exatamente. ') + why;
+          fb.classList.add('show');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

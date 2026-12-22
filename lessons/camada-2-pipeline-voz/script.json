@@ -1,0 +1,150 @@
+{
+ "title": "Pipeline de Voz",
+ "sub": "Cascata em streaming vs. Speech-to-Speech nativo",
+ "lang": "pt",
+ "lines": [
+  {
+   "id": "a1",
+   "who": "narr",
+   "text": "O cano do WhatsApp já está aberto, e o áudio em Opus chega limpo no seu servidor."
+  },
+  {
+   "id": "a2",
+   "who": "narr",
+   "text": "Você fala apressado na rua: me lembra de transferir quatrocentos e cinquenta reais pro Pedro antes das três."
+  },
+  {
+   "id": "a3",
+   "who": "narr",
+   "text": "Não tem nenhuma API lenta travando esse turno. Mesmo assim, o desenho do pipeline de voz decide se a resposta parece humana ou quebrada.",
+   "concept": true
+  },
+  {
+   "id": "b1",
+   "who": "narr",
+   "text": "Veja o que quebra quando você liga três APIs comuns em bloco, sem streaming."
+  },
+  {
+   "id": "b2",
+   "who": "narr",
+   "text": "Primeiro, o servidor espera a transcrição inteira fechar: seiscentos milissegundos."
+  },
+  {
+   "id": "b3",
+   "who": "narr",
+   "text": "Depois manda o texto pro modelo de linguagem e espera a resposta completa: mais um vírgula nove segundos."
+  },
+  {
+   "id": "b4",
+   "who": "narr",
+   "text": "Só então sintetiza o áudio inteiro da resposta: mais um vírgula um segundos."
+  },
+  {
+   "id": "b5",
+   "who": "narr",
+   "text": "Total: três vírgula seis segundos de silêncio morto pra uma frase simples. E o modelo nem percebeu o seu tom de pressa.",
+   "concept": true
+  },
+  {
+   "id": "c1",
+   "who": "narr",
+   "text": "Por que isso acontece? Por duas causas diferentes."
+  },
+  {
+   "id": "c2",
+   "who": "narr",
+   "text": "A primeira é esperar cada bloco terminar. Em bloco, você soma a duração inteira de cada etapa."
+  },
+  {
+   "id": "c3",
+   "who": "narr",
+   "text": "Já em streaming, as etapas trabalham em paralelo sobre pedaços da frase. Você paga só o tempo de partida de cada uma.",
+   "concept": true
+  },
+  {
+   "id": "c4",
+   "who": "narr",
+   "text": "A segunda causa é traduzir áudio em texto plano. Isso dá controle total, mas apaga a prosódia: o ritmo, a pressa, o riso e a entonação."
+  },
+  {
+   "id": "d1",
+   "who": "narr",
+   "text": "Na prática, a engenharia de voz se divide em dois caminhos."
+  },
+  {
+   "id": "d2",
+   "who": "narr",
+   "text": "O primeiro é a Cascata em Streaming: transcrição, modelo de linguagem e voz fluindo em tempo real."
+  },
+  {
+   "id": "d3",
+   "who": "narr",
+   "text": "Na mesma frase dos quatrocentos e cinquenta reais, um reconhecedor rápido como Deepgram fecha o turno em duzentos e cinquenta milissegundos."
+  },
+  {
+   "id": "d4",
+   "who": "narr",
+   "text": "O modelo emite o primeiro token em duzentos e oitenta milissegundos e já manda a primeira cláusula: anotado."
+  },
+  {
+   "id": "d5",
+   "who": "narr",
+   "text": "Um sintetizador em streaming como Cartesia ou ElevenLabs Flash gera o primeiro som em oitenta milissegundos."
+  },
+  {
+   "id": "d6",
+   "who": "narr",
+   "text": "A espera despenca de três vírgula seis segundos para cerca de seiscentos e dez milissegundos.",
+   "concept": true
+  },
+  {
+   "id": "e1",
+   "who": "narr",
+   "text": "O segundo caminho é o Speech-to-Speech nativo, como OpenAI Realtime ou Gemini Live."
+  },
+  {
+   "id": "e2",
+   "who": "narr",
+   "text": "O áudio bruto entra direto num único modelo multimodal e o áudio de resposta já sai do outro lado, sem passar por texto."
+  },
+  {
+   "id": "e3",
+   "who": "narr",
+   "text": "O primeiro som chega em cerca de trezentos milissegundos, captando nativamente o seu tom de urgência.",
+   "concept": true
+  },
+  {
+   "id": "f1",
+   "who": "narr",
+   "text": "Então qual escolher? Tudo depende do que você não pode abrir mão."
+  },
+  {
+   "id": "f2",
+   "who": "narr",
+   "text": "A Cascata em Streaming vence em controle modular: você troca cada fornecedor separado, audita o texto antes de falar, roda ferramentas complexas com previsibilidade e pode injetar falas exatas."
+  },
+  {
+   "id": "f3",
+   "who": "narr",
+   "text": "Já o Speech-to-Speech vence em velocidade extrema e emoção natural, mas cobra mais caro em tokens de áudio e te prende numa caixa-preta de fornecedor único.",
+   "concept": true
+  },
+  {
+   "id": "f4",
+   "who": "narr",
+   "text": "E pro nosso assistente pessoal, existe o encaixe híbrido: voz ultrarrápida no Hot Path e ferramentas pesadas em texto nos subagentes do Plano Assíncrono.",
+   "concept": true
+  },
+  {
+   "id": "g0",
+   "who": "narr",
+   "text": "Numa frase:"
+  },
+  {
+   "id": "g1",
+   "who": "narr",
+   "text": "streaming corta a espera para milissegundos, e a escolha é entre controle modular ou naturalidade nativa.",
+   "concept": true
+  }
+ ]
+}

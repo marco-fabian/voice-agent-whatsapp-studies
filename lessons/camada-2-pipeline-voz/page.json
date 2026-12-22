@@ -1,0 +1,52 @@
+{
+  "resumo": "Encadear STT, LLM e TTS em bloco empilha 3,6 s de silencio morto. Streaming por clausula derruba a espera para ~610 ms mantendo controle modular, auditoria e tool calling maduro, enquanto Speech-to-Speech nativo chega a ~300 ms com prosodia humana ao custo de lock-in e tokens de audio mais caros.",
+  "chapters": [
+    {"at": "áudio em Opus", "label": "Cenario: 450 reais"},
+    {"at": "sem streaming", "label": "Cascata em Batch (3,6 s)"},
+    {"at": "duas causas", "label": "Batch vs. Stream + Prosodia"},
+    {"at": "Cascata em Streaming", "label": "Streaming (~610 ms) vs. S2S"},
+    {"at": "qual escolher", "label": "Trade-offs e Hibrido"}
+  ],
+  "concepts": [
+    {"at": "três vírgula seis", "term": "Cascata em Batch", "def": "Esperar STT, LLM e TTS terminarem inteiros soma 3,6 s de silencio morto."},
+    {"at": "em streaming", "term": "Streaming por Clausula", "def": "Os estagios trabalham em paralelo sobre fatias da frase, pagando apenas o tempo de partida."},
+    {"at": "apaga a prosódia", "term": "Prosodia", "def": "Entonacao, pressa, riso e hesitacao do audio bruto que desaparecem no texto plano."},
+    {"at": "primeiro token", "term": "TTFT (LLM)", "def": "Tempo ate o primeiro token do LLM (~280 ms); principal parcela de latencia na cascata."},
+    {"at": "Cartesia", "term": "TTFB no TTS Streaming", "def": "Cartesia Sonic e ElevenLabs Flash entregam o primeiro pedaco de audio em ~40 a 100 ms."},
+    {"at": "Speech-to-Speech nativo", "term": "Speech-to-Speech (S2S)", "def": "Modelo multimodal unico (OpenAI Realtime / Gemini Live) responde em ~300 ms sem passar por texto."},
+    {"at": "controle modular", "term": "Controle Modular vs. Caixa-Preta", "def": "Cascata vence em tools, auditoria e say(); S2S vence em emocao e velocidade com custo maior e lock-in."},
+    {"at": "encaixe híbrido", "term": "Padrao Hibrido", "def": "Voz ultrarrapida no Hot Path despachando tools pesadas e memoria em texto pro Plano Assincrono."}
+  ],
+  "quiz": [
+    {
+      "q": "Um time adotou um STT 200 ms mais rapido, mas respostas de 3 frases ainda levam 3,2 segundos para comecar a tocar. Qual e o gargalo principal?",
+      "opts": [
+        "O codec Opus 48 kHz e pesado demais para voz.",
+        "O pipeline ainda esta em batch, esperando o LLM gerar a resposta completa antes de chamar o TTS.",
+        "Falta mais memoria RAM no servidor de WebRTC."
+      ],
+      "ok": 1,
+      "why": "Sem streaming por clausula entre LLM e TTS, voce soma o tempo total de geracao em vez de apenas TTFT + TTFB."
+    },
+    {
+      "q": "Um agente bancario precisa ler um termo legal palavra por palavra (say()) e rodar 4 chamadas de API auditaveis antes de confirmar. Qual pipeline escolher?",
+      "opts": [
+        "Cascata em Streaming (STT -> LLM -> TTS), por oferecer say(), auditoria em texto e tool calling maduro.",
+        "Speech-to-Speech nativo puro, porque tem prosodia mais emotiva.",
+        "Cascata em batch sem streaming, para garantir melhor pronuncia."
+      ],
+      "ok": 0,
+      "why": "Modelos S2S nao suportam say() literal nem guardrails deterministicos de texto antes do audio sair."
+    },
+    {
+      "q": "Por que um modelo Speech-to-Speech percebe pressa ou frustracao mesmo quando a frase transcrita parece neutra?",
+      "opts": [
+        "Porque ele usa servidor TURN dedicado no WhatsApp.",
+        "Porque processa audio bruto diretamente, preservando pistas de prosodia descartadas no texto plano.",
+        "Porque ele gera duas transcricoes em paralelo."
+      ],
+      "ok": 1,
+      "why": "A cascata achata a fala em texto plano no STT, perdendo ritmo, volume, suspiros e entonacao."
+    }
+  ]
+}
