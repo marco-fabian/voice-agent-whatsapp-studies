@@ -1,0 +1,51 @@
+{
+  "resumo": "Historico bruto no prompt gera Context Rot e Vector RAG acumula stale chunks quando fatos pessoais mudam. Armazenar a memoria viva em Markdown + Git (profile.md, one-pager.md, tasks.md e logs/ com grep Just-in-Time) e unir voz e chat no mesmo Event Log resolve velocidade, precisao e sincronia.",
+  "chapters": [
+    {"at": "dois meses", "label": "Cenario: Dra. Carla + Receita"},
+    {"at": "três jeitos", "label": "3 falhas: Rot, RAG e Chat"},
+    {"at": "orçamento finito", "label": "Por que vetores falham"},
+    {"at": "Instinct", "label": "Markdown + Git + grep"},
+    {"at": "Thread Unificada", "label": "Thread Unificada Voz + Chat"}
+  ],
+  "concepts": [
+    {"at": "oitenta mil", "term": "Context Rot", "def": "Logs brutos no prompt degradam a atencao do modelo e estouram a latencia (> 2 s)."},
+    {"at": "Vector RAG", "term": "Stale Chunks no Vector RAG", "def": "Vetores atemporais acumulam fatos antigos e novos lado a lado (Dr. Paulo + Dra. Carla)."},
+    {"at": "verdade canônica", "term": "Markdown + Git", "def": "Verdade unica em texto legivel; novos fatos sobrescrevem os antigos com auditoria via git diff."},
+    {"at": "Memory One-Pager", "term": "One-Pager + Task Board", "def": "Payload quente enxuto (~3k tokens) no topo do Hot Path, compativel com Prompt Caching."},
+    {"at": "Just-in-Time", "term": "Busca Just-in-Time (grep)", "def": "Detalhes antigos fora do resumo sao buscados sob demanda no disco por subagentes do Plano 2."},
+    {"at": "compactador fora", "term": "Compactacao Out-of-Band", "def": "Atualiza perfil, resumo e tarefas com git commit apos a ligacao, sem atrasar a voz."},
+    {"at": "Thread Unificada", "term": "Thread Unificada (Event Log)", "def": "Ligacao de voz e chat/fotos do WhatsApp escrevem no mesmo log ordenado em tempo real."}
+  ],
+  "quiz": [
+    {
+      "q": "Por que Vector RAG costuma confundir preferencias pessoais que mudam (ex.: trocar de dentista), enquanto Markdown + Git evita isso?",
+      "opts": [
+        "Porque bancos vetoriais acumulam stale chunks atemporais, enquanto Markdown sobrescreve o fato atual em profile.md e guarda o passado no git log.",
+        "Porque bancos vetoriais nao suportam texto em portugues.",
+        "Porque arquivos Markdown sempre cabem em 100 tokens."
+      ],
+      "ok": 0,
+      "why": "Vetores sao append-only e sem nocao nativa de tempo; sobrescrever um arquivo Markdown versionado no Git elimina contradicoes."
+    },
+    {
+      "q": "Se a compactacao do One-Pager omitir um detalhe raro de 2 meses atras, como a arquitetura recupera esse dado sem inflar o Hot Path?",
+      "opts": [
+        "Volta a injetar todos os 80k tokens brutos em cada turno.",
+        "Um subagente do Plano 2 executa busca Just-in-Time (grep / read) nos logs diarios em disco sob demanda.",
+        "Desliga o Prompt Caching para forcar o modelo a lembrar."
+      ],
+      "ok": 1,
+      "why": "A recuperacao Just-in-Time mantem o Hot Path leve e consulta os logs completos no disco apenas quando necessario."
+    },
+    {
+      "q": "Voce manda a foto de uma receita no chat do WhatsApp durante a ligacao e pergunta a dosagem por voz. O que garante que a IA enxergue a foto?",
+      "opts": [
+        "Trocar WebRTC por SIP sobre TLS.",
+        "Subir o max_endpointing_delay para 5 segundos.",
+        "Uma Thread Canonica Unificada (Event Log ordenado) compartilhada entre o canal de voz e o webhook de mensagens/midia."
+      ],
+      "ok": 2,
+      "why": "Quando voz e chat escrevem na mesma thread ordenada, o resultado do worker de visao fica imediatamente visivel pro Hot Path."
+    }
+  ]
+}

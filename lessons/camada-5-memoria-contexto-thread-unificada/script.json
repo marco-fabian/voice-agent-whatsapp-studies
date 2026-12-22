@@ -1,0 +1,120 @@
+{
+ "title": "Memória, Contexto e Thread Unificada",
+ "sub": "Markdown + Git + grep vs. RAG vetorial e sincronia Voz + Chat",
+ "lang": "pt",
+ "lines": [
+  {
+   "id": "a1",
+   "who": "narr",
+   "text": "Imagine que você já usa seu assistente no WhatsApp há dois meses."
+  },
+  {
+   "id": "a2",
+   "who": "narr",
+   "text": "Em agosto seu dentista era o Doutor Paulo. Em outubro você avisou no chat que trocou para a Doutora Carla."
+  },
+  {
+   "id": "a3",
+   "who": "narr",
+   "text": "Hoje, dirigindo, você liga e pede pra marcar retorno no dentista. E ainda na ligação, manda uma foto da receita no chat e pergunta qual é a dosagem.",
+   "concept": true
+  },
+  {
+   "id": "b1",
+   "who": "narr",
+   "text": "Veja três jeitos em que a memória comum quebra nessa hora."
+  },
+  {
+   "id": "b2",
+   "who": "narr",
+   "text": "Primeiro: jogar dois meses de histórico bruto no prompt. Com oitenta mil tokens, surge o Context Rot: a atenção do modelo degrada no ruído e a latência passa de dois segundos."
+  },
+  {
+   "id": "b3",
+   "who": "narr",
+   "text": "Segundo: usar banco vetorial, o famoso Vector RAG, pra memória pessoal. Vetores não apagam o passado sozinhos. A busca por dentista traz o Doutor Paulo e a Doutora Carla juntos.",
+   "concept": true
+  },
+  {
+   "id": "b4",
+   "who": "narr",
+   "text": "Terceiro: voz e chat gravando em sessões separadas. Você manda a foto da receita no WhatsApp, e a ligação responde: não recebi nenhuma foto.",
+   "concept": true
+  },
+  {
+   "id": "c1",
+   "who": "narr",
+   "text": "Por que isso quebra? Porque a janela de contexto é um orçamento finito de atenção."
+  },
+  {
+   "id": "c2",
+   "who": "narr",
+   "text": "E banco vetorial foi feito pra milhares de PDFs estáticos, não pra fatos pessoais que mudam todo mês. Ele acumula chunks obsoletos e contradições numa caixa-preta."
+  },
+  {
+   "id": "c3",
+   "who": "narr",
+   "text": "Já voz e chat são duas portas pra mesma conversa. Se não compartilham o mesmo log de eventos, o estado diverge.",
+   "concept": true
+  },
+  {
+   "id": "d1",
+   "who": "narr",
+   "text": "A solução moderna, usada em arquiteturas como o Instinct e na engenharia de contexto da Anthropic, é Memória em Markdown com Git e busca sob demanda."
+  },
+  {
+   "id": "d2",
+   "who": "narr",
+   "text": "No disco, a verdade canônica mora em arquivos de texto versionados no Git."
+  },
+  {
+   "id": "d3",
+   "who": "narr",
+   "text": "Quando você troca pro consultório da Doutora Carla, o arquivo de perfil sobrescreve o Doutor Paulo. Zero chunk velho, e o histórico fica limpo no git log.",
+   "concept": true
+  },
+  {
+   "id": "d4",
+   "who": "narr",
+   "text": "No Hot Path de voz entram só três arquivos enxutos: perfil, um Memory One-Pager de resumo e o Task Board de tarefas ativas. Tudo pequeno e fixo no topo, aproveitando Prompt Caching."
+  },
+  {
+   "id": "e1",
+   "who": "narr",
+   "text": "E se você pedir um detalhe antigo que não coube no resumo? Um subagente do Plano Dois faz busca Just-in-Time com grep nos logs diários do disco.",
+   "concept": true
+  },
+  {
+   "id": "e2",
+   "who": "narr",
+   "text": "Quando a ligação termina, um compactador fora de banda atualiza o resumo, ajusta as tarefas e faz um git commit sem roubar um milissegundo da chamada."
+  },
+  {
+   "id": "f1",
+   "who": "narr",
+   "text": "Pra fechar, entra a Thread Unificada: um único log cronológico de eventos onde a ligação e o chat do WhatsApp escrevem em ordem."
+  },
+  {
+   "id": "f2",
+   "who": "narr",
+   "text": "Repetindo a cena: em seiscentos milissegundos o assistente já sabe que é a Doutora Carla pelo perfil enxuto."
+  },
+  {
+   "id": "f3",
+   "who": "narr",
+   "text": "A foto da receita chega no chat, um worker lê a imagem e grava na mesma thread. Na fala seguinte, a voz já responde a dosagem exata.",
+   "concept": true
+  },
+  {
+   "id": "g0",
+   "who": "narr",
+   "text": "Numa frase:"
+  },
+  {
+   "id": "g1",
+   "who": "narr",
+   "text": "resumo enxuto na voz, verdade versionada em Markdown no Git, e uma única thread pra ligação e chat.",
+   "concept": true
+  }
+ ]
+}

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Camada 5: Memoria, Contexto e Thread Unificada Voz + Texto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFFFF; --subtle: #F5F7F9; --ink-strong: #1B2632; --ink: #263444; --ink-muted: #4A5D72; --ink-subtle: #677A8E;
+      --line: #E3E8ED; --line-strong: #CBD3DB; --sand-bg: #FCFAF7; --sand-border: #E6D5C1; --sand-ink: #5B4630; --sand-arrow: #C9A96E;
+      --terms-ink: #5A4BD1; --terms-bg: #ECEAFB; --right-ink: #2F8A5B; --right-bg: #E3F3EA; --wrong-ink: #B83A31; --wrong-bg: #FBE6E3;
+      --focus: #3767A8; --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sand: #8A6A3F;
+      --code-bg: #0F161E; --code-ink: #D9DFE5; --radius: 4px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    main { max-width: 760px; margin: 0 auto; padding: 40px 16px 72px; }
+    header { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    h1 { margin: 0 0 10px; font-size: clamp(24px, 3.4vw, 30px); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; text-wrap: balance; color: var(--ink-strong); }
+    .promise { margin: 0; font-size: 17px; color: var(--ink-muted); }
+    h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; color: var(--ink-strong); }
+    section { margin-top: 36px; }
+    .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .sec-icon { width: 26px; height: 26px; border-radius: var(--radius); display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); }
+    .sec-icon svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sec-label { font-family: 'Oxanium', 'Onest', sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--c); }
+    p { margin: 0 0 14px; }
+    p:last-child { margin-bottom: 0; }
+    code { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 0.88em; background: var(--subtle); border: 1px solid var(--line); border-radius: var(--radius); padding: 1px 5px; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+    pre { margin: 16px 0; padding: 14px 16px; background: var(--code-bg); color: var(--code-ink); border-radius: var(--radius); overflow-x: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.55; font-variant-numeric: tabular-nums; }
+    pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+    figure { margin: 20px 0; padding: 16px; background: var(--subtle); border: 1px solid var(--line); border-radius: var(--radius); }
+    figure svg { display: block; width: 100%; height: auto; }
+    .key-idea { margin: 24px 0; padding: 18px 20px; background: var(--sand-bg); border: 1px solid var(--sand-border); border-radius: var(--radius); color: var(--ink-strong); }
+    .key-idea .sec-head { margin-bottom: 8px; }
+    .key-idea .sec-label { color: var(--sand-ink); }
+    .key-idea .sec-icon { background: color-mix(in srgb, var(--sand) 14%, transparent); color: var(--sand-ink); }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14.5px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: var(--subtle); color: var(--ink-strong); font-weight: 600; font-size: 13px; }
+    tr:last-child td { border-bottom: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+    .card { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+    .card-title { font-weight: 600; color: var(--ink-strong); margin-bottom: 6px; font-size: 15px; }
+    .terms { border: 1px solid var(--line); border-radius: var(--radius); }
+    .term-row { padding: 12px 14px; border-top: 1px solid var(--line); font-size: 15px; }
+    .term-row:first-child { border-top: 0; }
+    .term-tag { display: inline-block; font-weight: 600; color: var(--terms-ink); background: var(--terms-bg); padding: 1px 7px; border-radius: var(--radius); margin-right: 6px; font-size: 13.5px; }
+    .avoid { display: block; margin-top: 4px; font-size: 13.5px; color: var(--ink-subtle); }
+    .quiz-item { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    .quiz-q { font-weight: 600; color: var(--ink-strong); margin-bottom: 10px; }
+    .opt { display: block; width: 100%; text-align: left; margin: 7px 0; padding: 10px 12px; font-family: inherit; font-size: 14.5px; font-weight: 500; color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; }
+    .opt:hover { background: var(--subtle); }
+    .opt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .opt.right { background: var(--right-bg); border-color: var(--right-ink); color: var(--ink-strong); }
+    .opt.wrong { background: var(--wrong-bg); border-color: var(--wrong-ink); color: var(--ink-strong); }
+    .fb { margin-top: 8px; font-size: 14px; color: var(--ink-muted); display: none; }
+    .fb.show { display: block; }
+    .sources { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: var(--radius); }
+    .sources li { padding: 12px 14px; border-top: 1px solid var(--line); font-size: 14.5px; }
+    .sources li:first-child { border-top: 0; }
+    .sources a { color: var(--blue); font-weight: 500; text-decoration: none; }
+    .sources a:hover { text-decoration: underline; }
+    .next-badge { display: inline-block; margin-left: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; color: var(--teal); background: color-mix(in srgb, var(--teal) 12%, transparent); padding: 1px 6px; border-radius: var(--radius); }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media print { .fb { display: block !important; } .opt[data-ok="1"] { background: var(--right-bg); border-color: var(--right-ink); } }
+  .vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Camada 5: Memoria, Contexto e Thread Unificada</h1>
+      <p class="promise">Como evitar Context Rot e stale chunks trocando RAG vetorial opaco por Markdown + Git + grep, manter um One-Pager enxuto no Hot Path e sincronizar Voz + Chat na mesma thread.</p>
+    </header>
+<a class="vid" href="video.html"><img src="poster.jpg" alt=""><span>▶ Video</span></a>
+
+
+    <!-- MAPA -->
+    <figure aria-label="Mapa de Memoria Markdown+Git, One-Pager e Thread Unificada">
+      <svg viewBox="0 0 720 226" xmlns="http://www.w3.org/2000/svg" font-family="Onest, sans-serif">
+        <defs>
+          <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#3767A8"/></marker>
+          <marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#C9A96E"/></marker>
+          <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#2F8A5B"/></marker>
+        </defs>
+
+        <!-- Voz + Chat -->
+        <rect x="14" y="20" width="124" height="50" rx="4" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.3"/>
+        <text x="76" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="#1B2632">Voz (Ligacao)</text>
+        <text x="76" y="59" text-anchor="middle" font-size="10.5" fill="#4A5D72">Transcricao</text>
+
+        <rect x="14" y="90" width="124" height="50" rx="4" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.3"/>
+        <text x="76" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="#1B2632">Chat WhatsApp</text>
+        <text x="76" y="129" text-anchor="middle" font-size="10.5" fill="#4A5D72">Texto + Fotos</text>
+
+        <!-- Thread Unificada -->
+        <rect x="176" y="46" width="154" height="68" rx="4" fill="#E3F3EA" stroke="#2F8A5B" stroke-width="1.4"/>
+        <text x="253" y="74" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2F8A5B">Thread Unificada</text>
+        <text x="253" y="94" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono, monospace" fill="#2F8A5B">Event Log ordenado</text>
+
+        <!-- Hot Path + One-Pager -->
+        <rect x="372" y="18" width="160" height="62" rx="4" fill="#FFFFFF" stroke="#3767A8" stroke-width="1.4"/>
+        <text x="452" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1B2632">Hot Path (&lt; 800 ms)</text>
+        <text x="452" y="63" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono, monospace" fill="#3767A8">One-Pager + Tasks</text>
+
+        <!-- Markdown + Git -->
+        <rect x="372" y="142" width="332" height="64" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+        <text x="538" y="168" text-anchor="middle" font-size="13" font-weight="600" fill="#5B4630">Memoria Canonica: Markdown + Git</text>
+        <text x="538" y="188" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#8A6A3F">profile.md · one-pager.md · tasks.md · logs/</text>
+
+        <!-- Subagente grep -->
+        <rect x="562" y="18" width="142" height="62" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-width="1.3"/>
+        <text x="633" y="44" text-anchor="middle" font-size="12" font-weight="600" fill="#1B2632">Plano 2 (JIT)</text>
+        <text x="633" y="63" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono, monospace" fill="#4A5D72">grep / compacta</text>
+
+        <!-- Setas -->
+        <line x1="138" y1="45" x2="172" y2="68" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+        <line x1="138" y1="115" x2="172" y2="94" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ab)"/>
+        <line x1="330" y1="68" x2="368" y2="52" stroke="#2F8A5B" stroke-width="1.7" marker-end="url(#ag)"/>
+        <path d="M 253 114 L 253 174 L 368 174" fill="none" stroke="#C9A96E" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#as)"/>
+        <text x="292" y="166" text-anchor="middle" font-size="10" fill="#5B4630">Out-of-band</text>
+        <line x1="452" y1="142" x2="452" y2="84" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#as)"/>
+        <line x1="532" y1="49" x2="558" y2="49" stroke="#3767A8" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#ab)"/>
+        <line x1="633" y1="80" x2="633" y2="138" stroke="#3767A8" stroke-width="1.5" marker-start="url(#as)" marker-end="url(#ab)"/>
+      </svg>
+    </figure>
+
+    <!-- 1. CENARIO -->
+    <section>
+      <div class="sec-head" style="--c: var(--blue)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+        <span class="sec-label">1 · Cenario real</span>
+      </div>
+      <h2>Dois meses depois: Dra. Carla e foto da receita no chat</h2>
+      <p>Em agosto voce ia ao <strong>Dr. Paulo</strong>; em outubro avisou no chat que trocou para a <strong>Dra. Carla</strong>. Em dezembro, dirigindo, voce liga e pede: <em>"Marca meu retorno no dentista e manda o endereco no chat."</em></p>
+      <p>Logo em seguida, ainda na ligacao, voce envia uma <strong>foto da receita medica</strong> no chat do WhatsApp e pergunta por voz: <em>"Qual e a dosagem que esta nessa foto?"</em></p>
+    </section>
+
+    <!-- 2. O QUE QUEBRA -->
+    <section>
+      <div class="sec-head" style="--c: var(--amber)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <span class="sec-label">2 · O que quebra</span>
+      </div>
+      <h2>Context Rot, stale chunks no RAG e voz cega pro chat</h2>
+      <table>
+        <thead>
+          <tr><th>Abordagem ingenua</th><th>O que quebra na pratica</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Historico bruto (80k tokens)</strong></td><td><strong>Context Rot:</strong> atencao do LLM degrada no ruido e o TTFT estoura <code>2 s</code>.</td></tr>
+          <tr><td><strong>Vector RAG dinamico</strong></td><td>Banco vetorial e atemporal: busca por "dentista" devolve <strong>Dr. Paulo</strong> e <strong>Dra. Carla</strong> juntos (<em>stale chunks</em> e contradicao).</td></tr>
+          <tr><td><strong>Voz e Chat separados</strong></td><td>Voce manda a foto no WhatsApp e a voz responde: <em>"Nao recebi foto nenhuma."</em></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 3. POR QUE QUEBRA -->
+    <section>
+      <div class="sec-head" style="--c: var(--purple)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
+        <span class="sec-label">3 · Por que quebra</span>
+      </div>
+      <h2>Memoria pessoal evolui no tempo; vetores nao esquecem o velho</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">1. Orcamento de atencao</div>
+          <p>Mesmo numa janela de 200k tokens, cada log cru despejado no prompt reduz a razao sinal/ruido e derruba precisao e latencia.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">2. Fatos mutaveis vs. PDFs estaticos</div>
+          <p>Vector RAG brilha em milhares de PDFs estaticos, mas acumula chunks velhos quando preferencias, medicos ou enderecos mudam.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. NOME TECNICO -->
+    <section>
+      <div class="sec-head" style="--c: var(--sand)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <span class="sec-label">4 · O nome tecnico</span>
+      </div>
+      <h2>Markdown + Git + grep vs. Vector RAG</h2>
+      <div class="key-idea">
+        <div class="sec-head">
+          <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></svg></div>
+          <span class="sec-label">Ideia central</span>
+        </div>
+        <p>Separe <strong>armazenamento canonico</strong> (arquivos Markdown versionados no Git onde novos fatos sobrescrevem os antigos) de <strong>payload quente</strong> (<code>profile.md</code> + <code>one-pager.md</code> + <code>tasks.md</code> em KV Cache), usando <strong><code>grep</code> Just-in-Time</strong> no Plano 2 quando faltar um detalhe historico.</p>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Dimensao</th><th>Vector RAG</th><th>Markdown + Git + <code>grep</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Mudanca de fato</strong></td><td>Acumula <em>stale chunks</em> e contradicoes</td><td><strong>Sobrescreve</strong> o arquivo (verdade unica)</td></tr>
+          <tr><td><strong>Tempo e auditoria</strong></td><td>Vetores atemporais, caixa-preta de cosseno</td><td><strong><code>git diff</code> / <code>git revert</code></strong> e logs diarios</td></tr>
+          <tr><td><strong>Hot Path (&lt; 800 ms)</strong></td><td>Busca vetorial em todo turno</td><td><strong>Zero busca:</strong> One-Pager em KV Cache</td></tr>
+          <tr><td><strong>Melhor uso</strong></td><td>Milhares de PDFs estaticos de leitura</td><td><strong>Memoria viva de assistente pessoal</strong></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 5. A SOLUCAO -->
+    <section>
+      <div class="sec-head" style="--c: var(--green)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <span class="sec-label">5 · Como resolve</span>
+      </div>
+      <h2>Estrutura no disco e Thread Canonica Unificada</h2>
+      <pre><code>memory/
+├── profile.md       # Verdade unica atual (Dra. Carla substituiu Dr. Paulo)
+├── one-pager.md     # Resumo curado (~2k-4k tokens) no prefixo do Hot Path
+├── tasks.md         # Task Board vivo (pendencias entre sessoes)
+└── logs/
+    ├── 2026-10-14.md
+    └── 2026-12-22.md  # Diarios cronologicos para grep Just-in-Time</code></pre>
+      <p>Na ligacao da receita: tanto o audio truncado quanto o webhook de imagem do WhatsApp gravam no <strong>mesmo Event Log ordenado</strong>. O worker de visao extrai a dosagem da foto e grava na thread; no turno seguinte, a voz ja responde em <code>650 ms</code>. Ao desligar, a <strong>compactacao out-of-band</strong> atualiza o One-Pager e faz <code>git commit</code>.</p>
+    </section>
+
+    <!-- GLOSSARIO -->
+    <section>
+      <div class="sec-head" style="--c: var(--purple)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <span class="sec-label">Termos</span>
+      </div>
+      <h2>Vocabulario essencial desta camada</h2>
+      <div class="terms">
+        <div class="term-row"><span class="term-tag">Context Engineering</span> Curadoria da janela de contexto como orcamento finito de atencao (compactacao, notas estruturadas e busca JIT). <span class="avoid">Evite: achar que janela de 1M elimina necessidade de curadoria.</span></div>
+        <div class="term-row"><span class="term-tag">Memory One-Pager</span> Resumo curado (~2k a 4k tokens) injetado no Hot Path em KV Cache no lugar do historico bruto. <span class="avoid">Evite: jogar semanas de transcricoes cruas no prompt.</span></div>
+        <div class="term-row"><span class="term-tag">Stale Chunks</span> Pedacos obsoletos presos em bancos vetoriais append-only que competem com fatos novos na busca. <span class="avoid">Evite: inserir fatos mutaveis em RAG sem politica de sobrescrita.</span></div>
+        <div class="term-row"><span class="term-tag">Just-in-Time (grep)</span> Buscar detalhes historicos em disco sob demanda no Plano 2 apenas quando o One-Pager nao bastar. <span class="avoid">Evite: pre-carregar todo o historico em todo turno.</span></div>
+        <div class="term-row"><span class="term-tag">Thread Unificada</span> Event log canonico ordenado compartilhado por voz e chat/fotos do WhatsApp. <span class="avoid">Evite: manter bancos de sessao separados para ligacao e texto.</span></div>
+      </div>
+    </section>
+
+    <!-- CHECK -->
+    <section>
+      <div class="sec-head" style="--c: var(--teal)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <span class="sec-label">Check</span>
+      </div>
+      <h2>Aplique o que voce aprendeu</h2>
+
+      <div class="quiz-item" data-why="Bancos vetoriais append-only acumulam chunks antigos e novos lado a lado sem nocao nativa de tempo; Markdown + Git sobrescreve a verdade atual e guarda o historico no git log.">
+        <div class="quiz-q">1. Por que Vector RAG costuma confundir preferencias pessoais que mudam ("mudei de Campinas para Curitiba"), enquanto Markdown + Git evita isso?</div>
+        <button class="opt" data-ok="1">Porque vetores acumulam stale chunks atemporais, enquanto Markdown sobrescreve o fato atual em profile.md e isola o passado no git log.</button>
+        <button class="opt" data-ok="0">Porque bancos vetoriais nao aceitam texto em portugues.</button>
+        <button class="opt" data-ok="0">Porque Markdown sempre cabe em 100 tokens.</button>
+        <div class="fb"></div>
+      </div>
+
+      <div class="quiz-item" data-why="Compactacao agressiva pode omitir um detalhe raro; manter logs diarios no disco permite que o Plano 2 use grep Just-in-Time sob demanda.">
+        <div class="quiz-q">2. Se a compactacao do One-Pager deixar de fora um detalhe raro de 2 meses atras, como a arquitetura recupera esse dado sem inflar o Hot Path?</div>
+        <button class="opt" data-ok="0">Volta a enviar todos os 80k tokens brutos em todas as ligacoes.</button>
+        <button class="opt" data-ok="1">Um subagente do Plano 2 faz busca Just-in-Time (grep / read) nos logs Markdown em disco sob demanda.</button>
+        <button class="opt" data-ok="0">Desliga o Prompt Caching para forcar o modelo a lembrar.</button>
+        <div class="fb"></div>
+      </div>
+
+      <div class="quiz-item" data-why="Voz e webhook de texto/midia precisam ler e escrever no mesmo Event Log ordenado para que fotos e mensagens do chat fiquem visiveis na ligacao em tempo real.">
+        <div class="quiz-q">3. Voce envia a foto de uma receita no WhatsApp durante a ligacao e pergunta a dosagem por voz. O que garante que a IA enxergue a foto imediatamente?</div>
+        <button class="opt" data-ok="0">Usar SIP sobre TLS em vez de WebRTC.</button>
+        <button class="opt" data-ok="0">Aumentar o max_endpointing_delay para 5 segundos.</button>
+        <button class="opt" data-ok="1">Thread Canonica Unificada (Event Log ordenado) compartilhada entre o canal de voz e o webhook de mensagens/midia.</button>
+        <div class="fb"></div>
+      </div>
+    </section>
+
+    <!-- FONTES -->
+    <section>
+      <div class="sec-head" style="--c: var(--blue)">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+        <span class="sec-label">Fontes primarias</span>
+      </div>
+      <h2>Onde aprofundar</h2>
+      <ul class="sources">
+        <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Anthropic Engineering: Effective Context Engineering for AI Agents</a><span class="next-badge">Proxima leitura</span><br>Context Rot, orcamento de atencao, compactacao, structured note-taking e recuperacao Just-in-Time.</li>
+        <li><a href="https://github.com/mariagorskikh/open-instinct" target="_blank" rel="noopener">Open Instinct (File-First Memory Architecture)</a><br>Arquitetura de memoria em Markdown + Git, One-Pager, Task Board e busca via grep.</li>
+        <li><a href="https://supermemory.ai/blog" target="_blank" rel="noopener">Supermemory Blog (Agent Memory Teardowns)</a><br>Comparacoes praticas sobre memoria de agentes, stale chunks e atualizacoes temporais.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.quiz-item').forEach((item) => {
+      const fb = item.querySelector('.fb');
+      const why = item.dataset.why;
+      item.querySelectorAll('.opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          item.querySelectorAll('.opt').forEach((b) => b.classList.remove('right', 'wrong'));
+          const ok = btn.dataset.ok === '1';
+          btn.classList.add(ok ? 'right' : 'wrong');
+          fb.textContent = (ok ? 'Correto. ' : 'Nao exatamente. ') + why;
+          fb.classList.add('show');
+        });
+      });
+    });
+  </script>
+</body>
+</html>
