@@ -26,6 +26,12 @@ Cada camada segue um ciclo de fixação antes de partir para código de produç�
 
 ---
 
+## Notas Complementares e Referências
+
+- **[Building Persistent Agents (LangChain) aplicado ao Plano 2](./notes/persistent-agents-langchain-whitepaper.md)**: resumo arquitetural do white paper de Persistent Agents (os 4 pilares, analogia do Hospital, Dreaming, Heartbeats/Self-Scheduling, Priority Queues, Brain vs. Hands, Observabilidade e Governança fora do prompt) conectado diretamente às Camadas 0 a 6 do Voice Agent no WhatsApp.
+
+---
+
 ## Estrutura do Repositório
 
 ```text
@@ -46,6 +52,7 @@ Cada camada segue um ciclo de fixação antes de partir para código de produç�
 │       ├── script.json     # Roteiro falado
 │       ├── scenes.tsx      # Animação Remotion
 │       └── page.json       # Metadados dos capítulos e quiz
+├── notes/                  # Notas complementares, white papers e referências arquiteturais
 └── quizzes/                # Perguntas socráticas e respostas modelo por camada
 ```
 
