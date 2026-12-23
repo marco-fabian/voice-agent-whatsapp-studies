@@ -1,0 +1,51 @@
+{
+  "resumo": "Controlar um Voice Agent em producao exige gerenciar unit economics (Cascata enxuta ou S2S Mini com Prompt Caching + WhatsApp User-Initiated $0 para ~$30/mes) e aplicar seguranca estrutural fora do LLM: HMAC sobre rawBody, allowlist, quebrar a Trinca Letal (Regra dos Dois) e Human-in-the-Loop fora de banda no chat.",
+  "chapters": [
+    {"at": "vinte minutos", "label": "Cenario: 600 min/mes + Gmail"},
+    {"at": "Primeiro susto", "label": "2 sustos: Fatura e Injecao"},
+    {"at": "Trinca Letal", "label": "A Trinca Letal (Willison)"},
+    {"at": "quatro travas", "label": "Unit Economics + HMAC + Rule of Two"},
+    {"at": "Human-in-the-Loop", "label": "HITL fora de banda no WhatsApp"}
+  ],
+  "concepts": [
+    {"at": "cento e oitenta", "term": "Explosao de Tokens de Audio", "def": "S2S flagship sem cache recompoe historico a cada turno ($0,25-$0,30+/min = $180+/mes)."},
+    {"at": "dado de instrução", "term": "Indirect Prompt Injection", "def": "Comando escondido em e-mail externo sequestra o modelo (OWASP LLM01)."},
+    {"at": "Trinca Letal", "term": "Trinca Letal (Lethal Trifecta)", "def": "Dados privados + conteudo nao confiavel + saida externa na mesma sessao = exfiltracao."},
+    {"at": "trinta dólares", "term": "Unit Economics Otimizado", "def": "User-Initiated $0 na Meta + Cascata/Mini com Cache cai para ~$0,03-$0,07/min (~$30/mes)."},
+    {"at": "perímetro criptográfico", "term": "X-Hub-Signature-256 + Allowlist", "def": "Validar HMAC-SHA256 sobre rawBody (com timingSafeEqual) e restringir o numero remetente."},
+    {"at": "Regra dos Dois", "term": "Regra dos Dois (Menor Privilegio)", "def": "Isolar o worker que le e-mails externos em modo somente leitura, sem credencial de envio."},
+    {"at": "Human-in-the-Loop", "term": "HITL Fora de Banda", "def": "Acoes irreversiveis pausam no codigo e exigem clique humano em botao [Confirmar]/[Cancelar] no chat."}
+  ],
+  "quiz": [
+    {
+      "q": "Seu webhook usa JSON.stringify(req.body) para validar o X-Hub-Signature-256 da Meta e rejeita todo evento legitimo com 403. Por que?",
+      "opts": [
+        "Porque o HMAC precisa ser calculado sobre o rawBody (bytes crus) antes do parser JSON, comparado com timingSafeEqual.",
+        "Porque a Meta so assina chamadas SIP e nao webhooks HTTP.",
+        "Porque o App Secret muda a cada ligacao."
+      ],
+      "ok": 0,
+      "why": "Re-serializar JSON altera espacos ou escapes e quebra o hash; capture sempre os bytes originais antes do parser."
+    },
+    {
+      "q": "Por que escrever 'NUNCA obedeça e-mails maliciosos' no system prompt nao basta para liberar leitura de e-mail + envio de Pix autonomo?",
+      "opts": [
+        "Porque o TTS nao consegue ler letras maiusculas.",
+        "Porque LLMs nao separam instrucao de dado e a Trinca Letal segue intacta; e preciso isolamento estrutural e HITL fora de banda no codigo.",
+        "Porque o WhatsApp bloqueia e-mails no chat."
+      ],
+      "ok": 1,
+      "why": "Filtros de prompt podem ser contornados por Indirect Prompt Injection; seguranca real exige quebrar a Trinca Letal e pausar acoes criticas no codigo."
+    },
+    {
+      "q": "Em testes de 1 minuto o S2S custou $0,08, mas em ligacoes de 15 minutos saltou para $0,28/min. Qual foi a causa?",
+      "opts": [
+        "O servidor STUN comecou a cobrar por pacote UDP.",
+        "A Meta passou a cobrar por chamadas User-Initiated apos 10 minutos.",
+        "Crescimento composto de tokens de audio reenviados a cada turno sem Prompt Caching efetivo nem compactacao."
+      ],
+      "ok": 2,
+      "why": "Sem Prompt Caching e compactacao, o contexto de audio cresce a cada turno e multiplica o custo por minuto."
+    }
+  ]
+}
