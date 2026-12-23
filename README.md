@@ -1,6 +1,26 @@
-# Voice Agent no WhatsApp: Estudos de Arquitetura
+<p align="center">
+  <img src="./docs/assets/banner.png" alt="Voice Agent WhatsApp - Arquitetura em Dois Planos" width="100%">
+</p>
 
-Repositório de consulta e estudos técnicos em camadas sobre a arquitetura de um **assistente pessoal por voz que atende ligações no WhatsApp**, combinando engenharia de voz em tempo real com padrões de memória e delegação assíncrona inspirados em agentes autônomos modernos.
+# Voice Agent no WhatsApp: Estudos de Arquitetura e Blueprint v1
+
+Repositório de estudos técnicos em camadas e **blueprint arquitetural pronto para implementação** de um **assistente pessoal por voz que atende ligações no WhatsApp**, combinando voz em tempo real (`< 800 ms`) com padrões de agentes persistentes (memória em Markdown + Git, execução durável, proatividade e Human-in-the-Loop).
+
+<p align="center">
+  <img src="./docs/assets/hld-light.png" alt="High-Level Design (HLD) do Voice Agent no WhatsApp" width="720">
+</p>
+
+## Blueprint Técnico do MVP (v1)
+
+- **[ARCHITECTURE.md](./ARCHITECTURE.md)**: blueprint completo com mapa LLD (`v1.png`), 5 fluxos críticos ilustrados (`docs/architecture/flows/`), schema Postgres completo, estrutura do monorepo Python (`LiveKit Agents + FastAPI`), orçamento de latência `< 800 ms`, estimativa mensal de custos e roadmap de construção em 4 fases.
+- **Decisões Arquiteturais (`docs/adr/`):**
+  - [ADR-0001](./docs/adr/0001-two-plane-voice-plus-persistent-agent.md): Separação em Dois Planos (Hot Path de Voz + Persistent Agent Assíncrono).
+  - [ADR-0002](./docs/adr/0002-python-monorepo-livekit-fastapi.md): Monorepo Python unificado (LiveKit Agents + FastAPI).
+  - [ADR-0003](./docs/adr/0003-streaming-cascade-with-pluggable-s2s.md): Cascata em Streaming como padrão com interface plugável para S2S nativo.
+  - [ADR-0004](./docs/adr/0004-single-vps-postgres-durable-queue-and-markdown-git-memory.md): VPS única (Docker Compose) + fila durável em Postgres + memória em Markdown e Git.
+  - [ADR-0005](./docs/adr/0005-deterministic-tool-gateway-and-whatsapp-hitl.md): Tool Gateway determinístico fora do prompt, Regra dos Dois e HITL no WhatsApp.
+
+---
 
 ## Metodologia de Estudo
 Cada camada segue um ciclo de fixação antes de partir para código de produção:
@@ -36,6 +56,11 @@ Cada camada segue um ciclo de fixação antes de partir para código de produç�
 
 ```text
 .
+├── ARCHITECTURE.md         # Blueprint completo do MVP v1 (LLD, 5 fluxos, DDL Postgres, monorepo, roadmap)
+├── docs/
+│   ├── adr/                # Architecture Decision Records (ADR-0001 a ADR-0005)
+│   ├── architecture/       # Scripts Python (draw.py, draw_flows.py, render.sh), LLD (v1.png) e flows/*.png
+│   └── assets/             # Script build.py, banner.png e hld-light.png
 ├── lessons/
 │   ├── camada-0-arquitetura-voice-whatsapp/
 │   ├── camada-1-cano-whatsapp/
@@ -56,4 +81,4 @@ Cada camada segue um ciclo de fixação antes de partir para código de produç�
 └── quizzes/                # Perguntas socráticas e respostas modelo por camada
 ```
 
-> **Como estudar:** leia o `README.md` de cada camada direto pelo GitHub para consulta rápida, ou clone o repositório e abra `lesson.html` e `video.html` no navegador.
+> **Como estudar:** leia o `README.md` de cada camada e o `ARCHITECTURE.md` direto pelo GitHub, ou clone o repositório e abra `lesson.html` e `video.html` no navegador.
